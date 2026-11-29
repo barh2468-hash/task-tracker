@@ -1,4 +1,9 @@
 import { supabase } from '../supabase.js';
+import { correctAttendanceSession } from '../../features/attendance/utils/attendanceCorrection.js';
+
+export function savePersonalAttendanceCorrection(options) {
+  return correctAttendanceSession(supabase, options);
+}
 
 async function readPages(buildRequest) {
   const rows = [];

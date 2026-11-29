@@ -272,6 +272,7 @@ export function AttendanceProvider({ children }) {
     openWorkDiary: setWorkDiaryTarget,
     closeWorkDiary: () => setWorkDiaryTarget(null),
     loadWorkSessions,
+    loadAttendanceSessions,
     workSessions,
     attendanceSessions,
     attendanceAvailable,

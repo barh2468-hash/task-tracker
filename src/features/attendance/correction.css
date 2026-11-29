@@ -1,0 +1,21 @@
+.attendanceCorrectionBackdrop { overflow-y: auto; z-index: 2200; }
+.attendanceCorrectionModal {
+  width: min(580px, 100%); min-width: 0; max-height: calc(100dvh - 32px);
+  overflow-y: auto; background: var(--surface, #fff); color: var(--text, #172d46);
+  border: 1px solid var(--line); border-radius: 20px; padding: 24px;
+  box-shadow: 0 24px 70px #03142d45; text-align: start;
+}
+.attendanceCorrectionModal h2 { margin: 0 0 10px; }
+.attendanceCorrectionModal p { overflow-wrap: anywhere; line-height: 1.6; }
+.attendanceCorrectionFields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: 20px; }
+.attendanceCorrectionFields label { display: grid; gap: 8px; min-width: 0; }
+.attendanceCorrectionFields input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.attendanceCorrectionActions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.attendanceCorrectionActions button { white-space: normal; }
+.attendanceCorrectionError { color: var(--danger, #b42318); }
+.attendanceCorrectionButton { white-space: normal; min-width: 100px; }
+@media (max-width: 600px) {
+  .attendanceCorrectionModal { padding: 18px; max-height: calc(100dvh - 20px); }
+  .attendanceCorrectionFields { grid-template-columns: 1fr; }
+  .attendanceCorrectionActions button { flex: 1 1 130px; }
+}

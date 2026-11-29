@@ -4,6 +4,7 @@ import { useAttendance } from '../features/attendance/AttendanceContext.jsx';
 import { attendanceTypeLabel } from '../features/attendance/constants.js';
 import { currentMonthRange, personalAttendanceRows, reportDate } from '../features/attendance/utils/personalReport.js';
 import CrewEditDialog from '../features/attendance/components/CrewEditDialog.jsx';
+import AttendanceCorrectionDialog from '../features/attendance/components/AttendanceCorrectionDialog.jsx';
 import { getPersonalAttendanceRange } from '../services/api/personalAttendance.js';
 import { Download } from 'lucide-react';
 import { useMessage } from '../context/MessageContext.jsx';
@@ -19,9 +20,11 @@ export default function PersonalAttendancePage() {
   const locale = localeForLanguage(language);
   const { session, profile } = useAuth();
   const { setMessage } = useMessage();
-  const { myAttendanceSessions, workSessions, loadWorkSessions, attendanceAvailable } = useAttendance();
+  const { myAttendanceSessions, workSessions, loadWorkSessions, loadAttendanceSessions, attendanceAvailable } = useAttendance();
   const [range, setRange] = useState(currentMonthRange);
   const [editing, setEditing] = useState(null);
+  const [correcting, setCorrecting] = useState(null);
+  const closeCorrection = useCallback(() => setCorrecting(null), []);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -39,7 +42,7 @@ export default function PersonalAttendancePage() {
   }, [userId, range.from, range.to]);
   useEffect(() => {
     const versionRef = requestVersion;
-    void reload(); setEditing(null);
+    void reload(); setEditing(null); setCorrecting(null);
     return () => { versionRef.current++; };
   }, [reload]);
   const rows = personalAttendanceRows(data?.attendance || myAttendanceSessions, userId, range.from, range.to);
@@ -50,6 +53,16 @@ export default function PersonalAttendancePage() {
     const hours = Math.floor(minutes / 60), remaining = minutes % 60;
     return hours ? t('{{hours}} ש׳ {{minutes}} דק׳', { hours, minutes: remaining }) : t('{{minutes}} דק׳', { minutes: remaining });
   };
+  function correctionSaved(updated) {
+    requestVersion.current++;
+    setLoading(false);
+    setData((current) => ({
+      attendance: (current?.attendance || myAttendanceSessions).map((item) => item.id === updated.id ? { ...item, ...updated } : item),
+      work: current?.work || workSessions,
+    }));
+    void loadAttendanceSessions();
+    setMessage(t('attendanceCorrection.saved'));
+  }
   async function exportExcel() {
     if (exporting || !userId || !range.from || !range.to || range.from > range.to) return;
     if (!navigator.onLine) { setMessage(t('לייצוא הדוח המלא יש להתחבר לאינטרנט.'), 'error'); return; }
@@ -74,11 +87,12 @@ export default function PersonalAttendancePage() {
     {error && <p role="alert">{t(error.key, { message: error.message })}</p>}
     {!attendanceAvailable && <p role="alert">{t('לא ניתן לטעון את נתוני הנוכחות כרגע.')}</p>}
     <div className="personalSummary"><b>{t('סך שעות:')} {duration(rows.reduce((sum, row) => sum + row.minutes, 0))}</b><span>{t('{{count}} ימי דיווח', { count: new Set(rows.map((row) => row.date)).size })}</span></div>
-    <div className="tableWrap"><table><thead><tr><th>{t('תאריך')}</th><th>{t('סוג')}</th><th>{t('התחלה')}</th><th>{t('סיום')}</th><th>{t('משך')}</th><th>{t('הערה')}</th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{new Date(`${row.date}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'Asia/Jerusalem' })}</td><td>{t(attendanceTypeLabel[row.attendance_type] || row.attendance_type)}</td><td>{row.is_all_day ? t('יום מלא') : time(row.started_at)}</td><td>{row.is_all_day ? '—' : time(row.ended_at)}</td><td>{row.is_all_day ? '—' : duration(row.minutes)}</td><td>{row.end_note || '—'}</td></tr>)}</tbody></table></div>
+    <div className="tableWrap"><table><thead><tr><th>{t('תאריך')}</th><th>{t('סוג')}</th><th>{t('התחלה')}</th><th>{t('סיום')}</th><th>{t('משך')}</th><th>{t('הערה')}</th><th>{t('attendanceCorrection.actions')}</th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{new Date(`${row.date}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'Asia/Jerusalem' })}</td><td>{t(attendanceTypeLabel[row.attendance_type] || row.attendance_type)}</td><td>{row.is_all_day ? t('יום מלא') : time(row.started_at)}</td><td>{row.is_all_day ? '—' : time(row.ended_at)}</td><td>{row.is_all_day ? '—' : duration(row.minutes)}</td><td>{row.end_note || '—'}</td><td>{!row.is_all_day && <button type="button" className="ghost attendanceCorrectionButton" disabled={loading || row.pending_sync} aria-label={t('attendanceCorrection.actionLabel', { date: new Date(`${row.date}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'Asia/Jerusalem' }) })} onClick={() => setCorrecting(row)}>{t('attendanceCorrection.action')}</button>}</td></tr>)}</tbody></table></div>
     {!rows.length && <p className="empty">{t('אין דיווחי נוכחות בטווח שנבחר.')}</p>}
     <h3>{t('עבודה בפרויקטים ועדכון הצוות וההערות לאחר סגירה')}</h3>
     {work.map((item) => <article className="personalEntry" key={item.id}><div><b>{projectName(item.projects) || t('פרויקט')}</b><p>{new Date(item.started_at).toLocaleDateString(locale, { timeZone: 'Asia/Jerusalem' })} · {time(item.started_at)}–{time(item.ended_at)}</p><small>{t('צוות:')} {(item.crew_members || []).map((member) => member.name).join(', ') || t('לא צוין')}</small>{item.end_note && <p className="personalNoteText">{t('הערות לעבודה: {{note}}', { note: item.end_note })}</p>}</div><button type="button" className="ghost" disabled={item.pending_sync} onClick={() => setEditing(item)}>{t('עריכת הצוות וההערות')}</button></article>)}
     {!work.length && <p className="empty">{t('אין רישומי עבודה סגורים בטווח שנבחר.')}</p>}
     {editing && <CrewEditDialog session={editing} onClose={() => setEditing(null)} onSaved={() => Promise.all([loadWorkSessions(), reload()])} />}
+    {correcting && <AttendanceCorrectionDialog session={correcting} userId={userId} onClose={closeCorrection} onSaved={correctionSaved} />}
   </section>;
 }

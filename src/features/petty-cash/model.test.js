@@ -34,6 +34,7 @@ test('receipt validation requires a real date, bounded attachment and descriptio
     expense_date: '2026-01-02',
     amount: '10.29',
     description: 'Parking',
+    category: 'parking',
     file: { type: 'application/pdf', size: 2048 },
   };
   assert.equal(validateReceipt(form), null);
@@ -49,6 +50,8 @@ test('receipt validation requires a real date, bounded attachment and descriptio
   );
   assert.equal(validateReceipt({ ...form, description: '  ' }), 'pettyCash.error.description');
   assert.equal(validateReceipt({ ...form, file: null }, false), null);
+  assert.equal(validateReceipt({ ...form, category: '' }), 'pettyCash.error.category');
+  assert.equal(validateReceipt({ ...form, category: 'invalid' }), 'pettyCash.error.category');
 });
 test('summaries group by identity rather than employee name and preserve source text', () => {
   const rows = [

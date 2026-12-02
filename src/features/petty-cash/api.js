@@ -45,6 +45,7 @@ export function createPettyCashApi(client) {
         expense_date: form.expense_date,
         amount_agorot: parseAmount(form.amount),
         description: form.description,
+        category: form.category,
       };
       if (existing) {
         const { data, error } = await client

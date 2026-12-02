@@ -19,6 +19,12 @@ do $$ declare changed integer; begin
   if not exists(select 1 from public.petty_cash_receipts r join public.profiles p on p.id = r.user_id
     where r.id = current_setting('petty.receipt')::uuid and r.employee_name = p.full_name) then raise exception 'Employee name not derived from profile'; end if;
   update public.petty_cash_receipts set amount_agorot = 1234 where id = current_setting('petty.receipt')::uuid;
+  update public.petty_cash_receipts set category = 'parking' where id = current_setting('petty.receipt')::uuid;
+  if not exists(select 1 from public.petty_cash_receipts where id = current_setting('petty.receipt')::uuid and category = 'parking') then raise exception 'Owner cannot categorize receipt'; end if;
+  begin
+    update public.petty_cash_receipts set category = 'invalid' where id = current_setting('petty.receipt')::uuid;
+    raise exception 'Invalid category accepted';
+  exception when check_violation then null; end;
   if not exists(select 1 from public.petty_cash_receipts where id = current_setting('petty.receipt')::uuid and amount_agorot = 1234) then raise exception 'Owner cannot edit pending receipt'; end if;
   begin
     update public.petty_cash_receipts set status = 'reimbursed' where id = current_setting('petty.receipt')::uuid;

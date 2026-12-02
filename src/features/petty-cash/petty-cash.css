@@ -76,6 +76,7 @@
 .pettyCashWorkspace input,
 .pettyCashWorkspace select,
 .pettyCashDialog input,
+.pettyCashDialog select,
 .pettyCashDialog textarea {
   font: inherit;
   min-height: 44px;

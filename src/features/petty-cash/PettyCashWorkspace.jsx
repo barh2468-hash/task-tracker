@@ -5,6 +5,8 @@ import { t, useLanguage } from '../language/LanguageContext.jsx';
 import { localeForLanguage } from '../language/locale.js';
 import {
   filterReceipts,
+  EXPENSE_CATEGORIES,
+  receiptCategory,
   formatExpenseDate,
   formatMoney,
   isAccountingRole,
@@ -56,6 +58,7 @@ function ReceiptForm({ existing, api, userId, onClose, onSaved }) {
     expense_date: existing?.expense_date || todayKey(),
     amount: existing ? (existing.amount_agorot / 100).toFixed(2) : '',
     description: existing?.description || '',
+    category: existing?.category || '',
     file: null,
   }));
   const [busy, setBusy] = useState(false);
@@ -122,6 +125,22 @@ function ReceiptForm({ existing, api, userId, onClose, onSaved }) {
               placeholder={t('pettyCash.descriptionPlaceholder')}
               onChange={(event) => change('description', event.target.value)}
             />
+          </label>
+          <label htmlFor="petty-category">
+            {t('pettyCash.category')}
+            <select
+              id="petty-category"
+              required
+              value={form.category}
+              onChange={(event) => change('category', event.target.value)}
+            >
+              <option value="">{t('pettyCash.chooseCategory')}</option>
+              {EXPENSE_CATEGORIES.map((key) => (
+                <option key={key} value={key}>
+                  {t(`pettyCash.category.${key}`)}
+                </option>
+              ))}
+            </select>
           </label>
           {!existing && (
             <label htmlFor="petty-file">
@@ -520,6 +539,7 @@ export default function PettyCashWorkspace({ profile, api, receiptId, canViewAll
                           ...(accounting && scope === 'all' ? ['employee'] : []),
                           'date',
                           'description',
+                          'category',
                           'amount',
                           'actions',
                         ].map((key) => (
@@ -543,6 +563,7 @@ export default function PettyCashWorkspace({ profile, api, receiptId, canViewAll
                             </time>
                           </td>
                           <td className="pettyCashDescription">{row.description}</td>
+                          <td>{t(`pettyCash.category.${receiptCategory(row.category)}`)}</td>
                           <td className="pettyCashAmount">{money(row.amount_agorot)}</td>
                           <td>
                             <div className="pettyCashActions">

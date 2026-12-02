@@ -2,6 +2,25 @@ import { localeForLanguage } from '../language/locale.js';
 
 export const RECEIPT_BUCKET = 'petty-cash-receipts';
 export const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
+export const EXPENSE_CATEGORIES = [
+  'phone',
+  'meals',
+  'office',
+  'work',
+  'equipment',
+  'donation',
+  'parking',
+  'travel',
+  'vehicle',
+  'postage',
+  'truck',
+  'maintenance',
+  'clothing',
+  'gifts',
+  'software',
+];
+export const receiptCategory = (value) =>
+  EXPENSE_CATEGORIES.includes(value) ? value : 'uncategorized';
 export const RECEIPT_TYPES = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -43,7 +62,10 @@ export function parseAmount(value) {
   return amount > 0 && amount <= 999999999 ? amount : null;
 }
 
-export function validateReceipt({ amount, expense_date, description, file }, requireFile = true) {
+export function validateReceipt(
+  { amount, expense_date, description, category, file },
+  requireFile = true,
+) {
   if (parseAmount(amount) === null) return 'pettyCash.error.amount';
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(expense_date) ||
@@ -53,6 +75,7 @@ export function validateReceipt({ amount, expense_date, description, file }, req
   )
     return 'pettyCash.error.date';
   if (!description.trim() || description.length > 500) return 'pettyCash.error.description';
+  if (!EXPENSE_CATEGORIES.includes(category)) return 'pettyCash.error.category';
   if (
     requireFile &&
     (!file || !RECEIPT_TYPES[file.type] || file.size <= 0 || file.size > MAX_RECEIPT_BYTES)

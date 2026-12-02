@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle, Car, Compass, LogOut, FileSpreadsheet, Fuel, MapPin, Mountain, Route, X } from 'lucide-react';
+import { CheckCircle, Car, Compass, LogOut, FileSpreadsheet, Fuel, MapPin, Mountain, Receipt, Route, X } from 'lucide-react';
 import { t } from '../features/language/LanguageContext.jsx';
 import { useAuth } from '../features/auth/useAuth.js';
 import { MessageProvider, useMessage } from '../context/MessageContext.jsx';
@@ -26,6 +26,7 @@ function AccountingLayoutContent() {
       </header>
 
       <nav className="accountingTabs">
+        <NavLink to="/app/petty-cash" className={({ isActive }) => `accountingTab${isActive ? ' active' : ''}`}><Receipt size={16} aria-hidden="true" /> {t('pettyCash.title')}</NavLink>
         {isAccountingMain && (
           <NavLink to="/app/accounting/year-end" className={({ isActive }) => `accountingTab${isActive ? ' active' : ''}`}>
             <FileSpreadsheet size={16} /> {t('טבלת סוף שנה')}

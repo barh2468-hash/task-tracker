@@ -1,0 +1,339 @@
+.pettyCashWorkspace {
+  --petty-navy: #0b2b53;
+  --petty-border: #d9e3ee;
+  color: #162d47;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 32px);
+  font-size: 1rem;
+}
+.pettyCashWorkspace *,
+.pettyCashDialog * {
+  box-sizing: border-box;
+}
+.pettyCashHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-block-end: 28px;
+}
+.pettyCashHeader h1 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin: 8px 0;
+  letter-spacing: -0.025em;
+}
+.pettyCashHeader p {
+  margin: 0;
+  line-height: 1.7;
+  color: #4d6075;
+}
+.pettyCashEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #39658a;
+  font-size: 0.875rem;
+}
+.pettyCashWorkspace button,
+.pettyCashDialog button,
+.pettyCashDownload {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  white-space: normal;
+}
+.pettyCashHeader > button {
+  flex-shrink: 0;
+  background: var(--petty-navy);
+  color: white;
+}
+.pettyCashFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  background: white;
+  border: 1px solid var(--petty-border);
+  border-radius: 14px;
+  padding: 20px;
+}
+.pettyCashWorkspace label,
+.pettyCashDialog label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pettyCashWorkspace input,
+.pettyCashWorkspace select,
+.pettyCashDialog input,
+.pettyCashDialog textarea {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #b7c7d6;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #162d47;
+  background: white;
+  width: 100%;
+}
+.pettyCashFilters label {
+  flex: 1 1 170px;
+}
+.pettyCashWorkspace :focus-visible,
+.pettyCashDialog :focus-visible {
+  outline: 3px solid #3289bd;
+  outline-offset: 3px;
+}
+.pettyCashStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 24px;
+}
+.pettyCashStats > div {
+  background: white;
+  border: 1px solid var(--petty-border);
+  border-radius: 14px;
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+.pettyCashStats > div:first-child {
+  background: var(--petty-navy);
+  color: white;
+  border-color: var(--petty-navy);
+}
+.pettyCashStats span {
+  font-size: 0.9375rem;
+}
+.pettyCashStats strong {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pettyCashExports {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block: 20px;
+}
+.pettyCashExports p {
+  flex-basis: 100%;
+  margin: 0;
+  color: #52667d;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.pettyCashPanel {
+  border: 1px solid var(--petty-border);
+  background: white;
+  border-radius: 14px;
+  margin-block: 20px;
+  overflow: hidden;
+}
+.pettyCashPanel h2 {
+  padding: 20px;
+  font-size: 1.125rem;
+  margin: 0;
+}
+.pettyCashTableScroll {
+  overflow: auto;
+}
+.pettyCashWorkspace table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.pettyCashWorkspace th {
+  font-weight: 600;
+}
+.pettyCashWorkspace th,
+.pettyCashWorkspace td {
+  text-align: start;
+  padding: 16px 20px;
+  border-block-start: 1px solid #e7edf4;
+  vertical-align: top;
+}
+.pettyCashWorkspace thead {
+  background: #f1f5fa;
+  color: #3b526a;
+}
+.pettyCashWorkspace td small {
+  display: block;
+  margin-block-start: 8px;
+  color: #52667d;
+}
+.pettyCashAmount {
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pettyCashDescription {
+  min-width: 180px;
+  max-width: 400px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pettyCashActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 180px;
+}
+.pettyCashActions button {
+  font-size: 0.875rem;
+  padding: 8px 10px;
+}
+.pettyCashEmpty {
+  text-align: center;
+  padding: 48px 20px;
+  color: #52667d;
+}
+.pettyCashEmpty h2 {
+  font-size: 1.125rem;
+}
+.pettyCashError {
+  border: 1px solid #e7a6a6;
+  background: #fff0f0;
+  color: #882323;
+  border-radius: 10px;
+  padding: 16px;
+  margin-block: 16px;
+  line-height: 1.7;
+}
+.pettyCashNotice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #19613e;
+  padding: 12px;
+}
+.pettyCashMuted {
+  color: #52667d;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.pettyCashPanel > .pettyCashMuted {
+  padding-inline: 20px;
+}
+.pettyCashDialog {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid #d9e3ee;
+  border-radius: 16px;
+  padding: 24px;
+  color: #162d47;
+  background: white;
+  font-size: 1rem;
+}
+.pettyCashDialog::backdrop {
+  background: rgb(11 35 72 / 55%);
+}
+.pettyCashDialog > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-block-end: 20px;
+}
+.pettyCashDialog h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.pettyCashForm fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.pettyCashDialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 24px;
+}
+.pettyCashForm button[type='submit'] {
+  background: #0b2b53;
+  color: white;
+}
+.pettyCashPreview {
+  width: 100%;
+  min-height: 300px;
+  max-height: 60dvh;
+  object-fit: contain;
+  border: 1px solid #d9e3ee;
+}
+iframe.pettyCashPreview {
+  height: 60dvh;
+}
+.pettyCashReceiptCaption {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pettyCashDownload {
+  background: #0b2b53;
+  color: white;
+  text-decoration: none;
+}
+.pettyCashPreviewShell {
+  min-height: 100dvh;
+  background: #eef3f8;
+}
+.pettyCashPreviewToolbar {
+  padding: 16px 32px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: white;
+  border-block-end: 1px solid #d9e3ee;
+}
+.pettyCashPreviewToolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .pettyCashHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .pettyCashStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pettyCashStats > div {
+    padding: 16px;
+  }
+  .pettyCashFilters {
+    padding: 16px;
+    gap: 12px;
+  }
+  .pettyCashFilters label {
+    flex-basis: 100%;
+  }
+  .pettyCashExports button {
+    flex: 1 1 160px;
+  }
+  .pettyCashDialog {
+    padding: 18px;
+  }
+  .pettyCashPreviewToolbar {
+    padding: 16px;
+  }
+}

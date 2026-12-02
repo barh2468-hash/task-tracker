@@ -37,6 +37,8 @@ const NewProjectPage = lazy(() => import('./routes/NewProjectPage.jsx'));
 const ProjectStatusReportPage = lazy(() => import('./routes/ProjectStatusReportPage.jsx'));
 const AssignmentsPage = lazy(() => import('./routes/AssignmentsPage.jsx'));
 const TasksPage = lazy(() => import('./routes/TasksPage.jsx'));
+const PettyCashPage = lazy(() => import('./routes/PettyCashPage.jsx'));
+const LocalPettyCashPreview = import.meta.env.DEV ? lazy(() => import('./features/petty-cash/LocalPettyCashPreview.jsx')) : null;
 const QuotesPage = lazy(() => import('./routes/QuotesPage.jsx'));
 const LocalQuotesPreview = import.meta.env.DEV ? lazy(() => import('./features/quotes/LocalQuotesPreview.jsx')) : null;
 const GprPage = lazy(() => import('./routes/GprPage.jsx'));
@@ -135,6 +137,7 @@ function AppRoot() {
 }
 
 export default function App() {
+  if (import.meta.env.DEV && window.location.pathname === '/local/petty-cash') return <LanguageProvider><Suspense fallback={<LoadingScreen />}><LocalPettyCashPreview /></Suspense></LanguageProvider>;
   if (import.meta.env.DEV && window.location.pathname === '/local/quotes') return <LanguageProvider><Suspense fallback={<LoadingScreen />}><LocalQuotesPreview /></Suspense></LanguageProvider>;
   if (import.meta.env.DEV && window.location.pathname === '/local/demo') {
     return (
@@ -196,6 +199,7 @@ export default function App() {
                   }
                 />
                 <Route path="projects" element={<ProjectsPage />} />
+                <Route path="petty-cash" element={<Suspense fallback={<LoadingScreen />}><PettyCashPage /></Suspense>} />
                 <Route path="quotes" element={<Suspense fallback={<LoadingScreen />}><QuotesPage /></Suspense>} />
                 <Route path="client-preview" element={null} />
                 <Route

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Activity, AlertTriangle, Bell, Car, ChartNoAxesCombined, ChevronDown, ClipboardList,
   Clock, Download, FileText, FolderKanban, HardHat, History, LayoutDashboard,
-  BookOpen, Eye, Layers, MapPin, Radar, ShieldCheck, Wrench, Users,
+  BookOpen, Eye, Layers, MapPin, Radar, Receipt, ShieldCheck, Wrench, Users,
 } from 'lucide-react';
 import { t, useLanguage } from '../features/language/LanguageContext.jsx';
 import { localeForLanguage } from '../features/language/locale.js';
@@ -116,6 +116,7 @@ export default function DashboardNavigation({
           {!isDrafter && item('/app/my-attendance', 'דוח הנוכחות שלי', Clock)}
           {!isDrafter && item('/app/my-notes', 'ההערות שלי', FileText)}
           {item('/app/my-vehicle', 'הרכב שלי', Car)}
+          {item('/app/petty-cash', 'pettyCash.title', Receipt)}
           {!isManager && !isDrafter && item('/app/projects?filter=archive', 'הארכיון שלי', FolderKanban)}
         </div>
 

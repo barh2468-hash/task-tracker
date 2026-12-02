@@ -1,4 +1,5 @@
 const restrictedPaths = [
+  '/app/petty-cash',
   '/app/vehicles', '/app/vehicle-register', '/app/gpr', '/app/work-plan',
   '/app/accounting/year-end', '/app/accounting/fuel', '/app/accounting/cross-north',
 ];

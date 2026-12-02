@@ -1,3 +1,4 @@
+import { hePettyCash, enPettyCash, elPettyCash } from '../petty-cash/translations.js';
 import { heAttendanceRecovery, enAttendanceRecovery, elAttendanceRecovery } from '../attendance/reportRecoveryTranslations.js';
 import { heAttendanceCorrection, enAttendanceCorrection, elAttendanceCorrection } from '../attendance/correctionTranslations.js';
 import { heWorkDiary, enWorkDiary, elWorkDiary } from '../work-diary/translations.js';
@@ -24,6 +25,7 @@ import { heViewer, enViewer, elViewer } from '../auth/viewerTranslations.js';
 export { ptTranslations } from './pt.js';
 
 export const heTranslations = {
+  ...hePettyCash,
   ...heAttendanceCorrection,
   ...heAttendanceRecovery,
   ...heWorkDiary,
@@ -47,6 +49,7 @@ export const heTranslations = {
 };
 
 export const enTranslations = {
+  ...enPettyCash,
   ...enAttendanceCorrection,
   ...enAttendanceRecovery,
   ...enWorkDiary,
@@ -1836,4 +1839,4 @@ const greekTranslations = {
     'Η εργασία "{{title}}" παραμένει ανοιχτή εδώ και {{days}} ημέρες.',
 };
 
-export const elTranslations = { ...elViewer, ...enTranslations, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };
+export const elTranslations = { ...elViewer, ...enTranslations, ...elPettyCash, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };

@@ -2,33 +2,37 @@ import { useTranslation } from 'react-i18next';
 import {
   Activity, AlertTriangle, Bell, Car, ChartNoAxesCombined, ChevronDown, ClipboardList,
   Clock, Download, FileText, FolderKanban, HardHat, History, LayoutDashboard,
-  BookOpen, Eye, Layers, MapPin, Radar, Receipt, ShieldCheck, Wrench, Users,
+  BookOpen, Eye, Layers, MapPin, MessageCircle, Radar, Receipt, ShieldCheck, Wrench, Users,
 } from 'lucide-react';
 import { t, useLanguage } from '../features/language/LanguageContext.jsx';
 import { localeForLanguage } from '../features/language/locale.js';
+import { unreadBadgeText } from '../features/chat/inbox.js';
 import AppPreferences from './AppPreferences.jsx';
 import { canUseQuotes } from '../features/quotes/access.js';
 import '../styles/navigation.css';
 
-function NavigationItem({ label, icon: Icon, active, count, onClick }) {
+function NavigationItem({ label, icon: Icon, active, count, onClick, chat = false }) {
   const { language } = useLanguage();
   return (
     <button
       type="button"
       className={`navBtn${active ? ' active' : ''}`}
       aria-current={active ? 'page' : undefined}
+      aria-label={chat && count > 0 ? t('צ׳אט פנימי, {{value0}} הודעות חדשות', {
+        value0: count.toLocaleString(localeForLanguage(language)),
+      }) : undefined}
       onClick={onClick}
     >
       <Icon size={18} aria-hidden="true" />
       <span className="sidebarNavText">{t(label)}</span>
-      {count > 0 && <span className="navCountBadge">{count.toLocaleString(localeForLanguage(language))}</span>}
+      {count > 0 && <span className="navCountBadge" aria-hidden={chat || undefined}>{chat ? unreadBadgeText(count, localeForLanguage(language)) : count.toLocaleString(localeForLanguage(language))}</span>}
     </button>
   );
 }
 
 export default function DashboardNavigation({
-  role, isManager, isAdmin, isDrafter, pathname, isProjectWorkspace, stats, unreadCount,
-  quoteUserId, onOpenTab, secondaryOnly = false, isDemo = false, isViewer = false,
+  role, isManager, isAdmin, isDrafter, pathname, isProjectWorkspace, stats, unreadCount, unreadChatCount,
+  onOpenTab, secondaryOnly = false, isDemo = false, isViewer = false, quoteUserId,
 }) {
   useTranslation();
   const item = (path, label, icon, count) => (
@@ -37,6 +41,7 @@ export default function DashboardNavigation({
       label={label}
       icon={icon}
       count={count}
+      chat={path === '/app/chat'}
       active={pathname === path}
       onClick={() => onOpenTab(path)}
     />
@@ -111,6 +116,7 @@ export default function DashboardNavigation({
 
         <div className="sidebarNavGroup">
           <h2 className="sidebarGroupLabel">{t('כלי עבודה')}</h2>
+          {!secondaryOnly && item('/app/chat', 'צ׳אט', MessageCircle, unreadChatCount)}
           {secondaryOnly && isDrafter && item('/app/work-plan', 'workPlan.title', ClipboardList)}
           {item('/app/manhole-layout', 'פרישת שוחות', Layers)}
           {!isDrafter && item('/app/my-attendance', 'דוח הנוכחות שלי', Clock)}

@@ -33,6 +33,7 @@ import { roleLabel } from '../services/supabase.js';
 import { getStatusClass } from '../components/StatusPill.jsx';
 import { projectDiscussionPath } from '../utils/navigation.js';
 import { projectName } from '../features/projects/utils/projectName.js';
+import { newestMessageFirst, unreadBadgeText } from '../features/chat/inbox.js';
 
 export default function ChatPage() {
   const navigate = useNavigate();
@@ -56,6 +57,8 @@ export default function ChatPage() {
     createConversation,
     deleteConversation,
     hideConversation,
+    markAllChatsRead,
+    markAllChatsReadBusy,
   } = useChat();
   const activeConversationId = searchParams.get('conversation');
   // Personal chats and project rooms are kept in separate lists.
@@ -101,6 +104,7 @@ export default function ChatPage() {
     [projects],
   );
   const activeConversation = conversations.find((item) => item.id === activeConversationId) || null;
+  const hasUnreadMessages = [...conversations, ...projectRooms].some((item) => Number(item.unread_count) > 0);
 
   useEffect(() => {
     setDrafts(readDrafts(profile?.id));
@@ -294,7 +298,7 @@ export default function ChatPage() {
                       </>
                     )}
                   </small>
-                  {unread > 0 && <em>{Math.min(unread, 99)}</em>}
+                  {unread > 0 && <em aria-label={t('chat.unreadMessages', { count: unread.toLocaleString(locale) })}>{unreadBadgeText(unread, locale)}</em>}
                 </span>
               </span>
             </button>
@@ -337,7 +341,7 @@ export default function ChatPage() {
           <span className="chatConversationPreview">
             <small dir="auto">{room ? projectRoomPreview(room) : fallbackPreview}</small>
             {room?.muted && <BellOff size={13} className="chatMutedIcon" aria-label={t('מושתק')} />}
-            {unread > 0 && <em>{Math.min(unread, 99)}</em>}
+            {unread > 0 && <em aria-label={t('chat.unreadMessages', { count: unread.toLocaleString(locale) })}>{unreadBadgeText(unread, locale)}</em>}
           </span>
         </span>
         <span className="projectListOpenIcon" aria-hidden="true">
@@ -361,10 +365,7 @@ export default function ChatPage() {
         .map((project) => ({ project, room: projectRoomsByProjectId.get(project.id) }))
         .sort(
           (a, b) =>
-            Number(Boolean(a.project.is_archived)) - Number(Boolean(b.project.is_archived)) ||
-            String(b.room?.last_message_at || '').localeCompare(
-              String(a.room?.last_message_at || ''),
-            ) ||
+            newestMessageFirst(a.room, b.room) ||
             String(projectName(a.project) || '').localeCompare(String(projectName(b.project) || ''), locale),
         )
         .slice(0, 50);
@@ -391,7 +392,7 @@ export default function ChatPage() {
         </div>
       );
     }
-    return projectRooms.map((room) =>
+    return [...projectRooms].sort(newestMessageFirst).map((room) =>
       renderProjectRow(
         room.project_id,
         projectName(projectsById.get(room.project_id)) || room.project_name,
@@ -410,15 +411,28 @@ export default function ChatPage() {
           <div className="projectListHeading">
             <h2>{t('צ׳אט פנימי')}</h2>
           </div>
-          <button
-            type="button"
-            className="projectCreateLink"
-            onClick={openNewChat}
-            title={t('שיחה חדשה')}
-          >
-            <Plus size={17} />
-            <span>{t('שיחה חדשה')}</span>
-          </button>
+          <div className="chatPaneActions">
+            <button
+              type="button"
+              className="projectCreateLink"
+              onClick={openNewChat}
+              title={t('שיחה חדשה')}
+              aria-label={t('שיחה חדשה')}
+            >
+              <Plus size={19} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="secondary chatMarkAllReadButton"
+              onClick={() => void markAllChatsRead()}
+              disabled={markAllChatsReadBusy || chatLoading || !hasUnreadMessages}
+              aria-busy={markAllChatsReadBusy || undefined}
+              aria-label={t(markAllChatsReadBusy ? 'chat.markAllReadBusy' : 'chat.markAllRead')}
+              title={t(markAllChatsReadBusy ? 'chat.markAllReadBusy' : 'chat.markAllRead')}
+            >
+              <CheckCheck size={19} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="projectViewLinks chatListTabs" role="tablist" aria-label={t('סוג שיחות')}>
@@ -436,8 +450,8 @@ export default function ChatPage() {
             >
               <span>{label}</span>
               {count > 0 && (
-                <span className="projectViewCount">
-                  {Math.min(count, 99).toLocaleString(locale)}
+                <span className="projectViewCount" aria-label={t('chat.unreadMessages', { count: count.toLocaleString(locale) })}>
+                  {unreadBadgeText(count, locale)}
                 </span>
               )}
             </button>

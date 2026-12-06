@@ -22,6 +22,24 @@
   margin: 0;
   font-size: 22px;
 }
+.chatPaneHeader .projectListHeading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chatPaneActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+.chatShell .chatConversationPane .chatPaneActions button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
 .chatPaneHeader .projectCreateLink {
   min-height: 40px;
   padding: 8px 12px;
@@ -55,6 +73,25 @@
 .chatListTabs .projectViewLink.active {
   background: #edf5fb;
   box-shadow: inset 0 -3px 0 var(--orange);
+}
+.chatPaneActions .chatMarkAllReadButton {
+  border: 1px solid #dce5ee;
+  background: #f5f8fb;
+  color: #4b6680;
+  box-shadow: none;
+}
+.chatPaneActions .chatMarkAllReadButton:hover:not(:disabled) {
+  border-color: #b8cadb;
+  background: #eaf1f7;
+  color: var(--navy);
+  box-shadow: none;
+}
+.chatPaneActions button:focus-visible {
+  outline: 3px solid #258fc4;
+  outline-offset: 3px;
+}
+.chatMarkAllReadButton svg {
+  flex-shrink: 0;
 }
 .chatListSearch {
   width: auto;
@@ -131,6 +168,10 @@
 .chatConversationItem.chatProjectRow {
   --chat-row-accent: var(--project-list-accent, #7188a3);
   grid-template-columns: 40px minmax(0, 1fr) 32px;
+}
+.chatProjectRow .projectListOpenIcon {
+  grid-column: 3;
+  grid-row: 1;
 }
 .chatProjectRow:is(:hover, :focus-visible) .projectListOpenIcon {
   background: var(--navy);

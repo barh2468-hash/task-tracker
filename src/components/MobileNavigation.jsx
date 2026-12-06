@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { t, useLanguage } from '../features/language/LanguageContext.jsx';
 import { languageOptions } from '../features/language/languages.js';
+import { localeForLanguage } from '../features/language/locale.js';
+import { unreadBadgeText } from '../features/chat/inbox.js';
 import { useAttendance } from '../features/attendance/AttendanceContext.jsx';
 import DashboardNavigation from './DashboardNavigation.jsx';
 import AppPreferences from './AppPreferences.jsx';
@@ -64,8 +66,8 @@ function StaffMobileNavigation(props) {
 }
 
 function MobileNavigationView({
-  quoteUserId, role, displayName, isManager, isAdmin, isDrafter, pathname, isProjectWorkspace, stats,
-  unreadChatCount, onOpenTab, onOpenMore, onLogout, isDemo = false, isViewer = false, myAttendanceSessions,
+  role, displayName, isManager, isAdmin, isDrafter, pathname, isProjectWorkspace, stats,
+  unreadChatCount, onOpenTab, onOpenMore, onLogout, isDemo = false, isViewer = false, myAttendanceSessions, quoteUserId,
 }) {
   useTranslation();
   const { language, setLanguage } = useLanguage();
@@ -144,7 +146,9 @@ function MobileNavigationView({
             ref={key === 'more' ? moreRef : undefined}
             type="button"
             className={`mobileBottomTab${center ? ' mobileBottomTabCenter' : ''}${key === 'attendance' && hasOpenAttendance ? ' mobileBottomTabAttendanceRunning' : ''}`}
-            aria-label={count > 0 ? `${t(label)} (${count})` : t(label)}
+            aria-label={key === 'chat' && count > 0
+              ? t('צ׳אט פנימי, {{value0}} הודעות חדשות', { value0: count.toLocaleString(localeForLanguage(language)) })
+              : count > 0 ? `${t(label)} (${count.toLocaleString(localeForLanguage(language))})` : t(label)}
             aria-describedby={key === 'attendance' && hasOpenAttendance ? 'mobile-attendance-elapsed' : undefined}
             aria-current={(key === 'more' ? active : !moreOpen && (active || pathname === path)) ? 'page' : undefined}
             aria-expanded={key === 'more' ? moreOpen : undefined}
@@ -163,7 +167,7 @@ function MobileNavigationView({
               {key === 'attendance' && hasOpenAttendance && (
                 <AttendanceNavTimer key={openAttendance.id} startedAt={openAttendance.started_at} />
               )}
-              {count > 0 && <span className="mobileBottomBadge">{count > 99 ? '99+' : count}</span>}
+              {count > 0 && <span className="mobileBottomBadge" aria-hidden="true">{unreadBadgeText(count, localeForLanguage(language))}</span>}
             </span>
             <span className="mobileBottomTabLabel">{t(label)}</span>
           </button>
@@ -194,7 +198,8 @@ function MobileNavigationView({
           </button>
         </div>
         <div className="mobileMoreContent">
-          <DashboardNavigation quoteUserId={quoteUserId}
+          <DashboardNavigation
+            quoteUserId={quoteUserId}
             isViewer={isViewer}
             isDemo={isDemo}
             secondaryOnly

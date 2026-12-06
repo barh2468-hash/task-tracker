@@ -11,6 +11,11 @@ import { ptArticles } from '../demo/articleTranslations.js';
 import { ptClientLogin } from '../auth/translations.js';
 
 export const ptTranslations = {
+  'chat.markAllRead': 'Marcar todas como lidas',
+  'chat.markAllReadBusy': 'A marcar todas como lidas…',
+  'chat.markAllReadSuccess': 'Todas as mensagens da conversa foram marcadas como lidas.',
+  'chat.markAllReadError': 'Não foi possível marcar todas as mensagens como lidas. Tente novamente.',
+  'chat.unreadMessages': '{{count}} mensagens não lidas',
   ...ptAttendanceRecovery,
   ...ptHydration,
   ...ptQuotes,

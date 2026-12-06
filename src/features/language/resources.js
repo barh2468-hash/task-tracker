@@ -25,6 +25,11 @@ import { heViewer, enViewer, elViewer } from '../auth/viewerTranslations.js';
 export { ptTranslations } from './pt.js';
 
 export const heTranslations = {
+  'chat.markAllRead': 'סמן הכול כנקרא',
+  'chat.markAllReadBusy': 'מסמן הכול כנקרא…',
+  'chat.markAllReadSuccess': 'כל ההודעות בצ׳אט סומנו כנקראו.',
+  'chat.markAllReadError': 'סימון כל ההודעות כנקראו נכשל. נסה שוב.',
+  'chat.unreadMessages': '{{count}} הודעות שלא נקראו',
   ...hePettyCash,
   ...heAttendanceCorrection,
   ...heAttendanceRecovery,
@@ -49,6 +54,11 @@ export const heTranslations = {
 };
 
 export const enTranslations = {
+  'chat.markAllRead': 'Mark all as read',
+  'chat.markAllReadBusy': 'Marking all as read…',
+  'chat.markAllReadSuccess': 'All chat messages marked as read.',
+  'chat.markAllReadError': 'Could not mark all messages as read. Please try again.',
+  'chat.unreadMessages': '{{count}} unread messages',
   ...enPettyCash,
   ...enAttendanceCorrection,
   ...enAttendanceRecovery,
@@ -1042,6 +1052,11 @@ export const enTranslations = {
 };
 
 const greekTranslations = {
+  'chat.markAllRead': 'Σήμανση όλων ως αναγνωσμένων',
+  'chat.markAllReadBusy': 'Σήμανση όλων ως αναγνωσμένων…',
+  'chat.markAllReadSuccess': 'Όλα τα μηνύματα συνομιλίας σημάνθηκαν ως αναγνωσμένα.',
+  'chat.markAllReadError': 'Δεν ήταν δυνατή η σήμανση όλων των μηνυμάτων ως αναγνωσμένων. Δοκιμάστε ξανά.',
+  'chat.unreadMessages': '{{count}} μη αναγνωσμένα μηνύματα',
   'אני': 'Εσείς',
   'קבלו התראות על הודעות גם כשהאפליקציה סגורה.': 'Λάβετε ειδοποιήσεις μηνυμάτων ακόμα και όταν η εφαρμογή είναι κλειστή.',
   'כדי לקבל התראות ב-iPhone, הוסיפו את האפליקציה למסך הבית, פתחו אותה משם והפעילו התראות.': 'Για ειδοποιήσεις στο iPhone, προσθέστε την εφαρμογή στην αρχική οθόνη, ανοίξτε την από εκεί και ενεργοποιήστε τις ειδοποιήσεις.',

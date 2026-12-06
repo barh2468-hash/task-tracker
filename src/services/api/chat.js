@@ -108,3 +108,13 @@ export function markChatConversationRead(
     .eq('user_id', userId)
     .or(`last_read_at.is.null,last_read_at.lt.${readAt}`);
 }
+
+// Update every membership, including rooms beyond the inbox's display limit.
+// Keep the original cutoff so messages arriving during the request stay unread.
+export function markAllChatConversationsRead(userId, readAt = new Date().toISOString()) {
+  return supabase
+    .from('chat_members')
+    .update({ last_read_at: readAt })
+    .eq('user_id', userId)
+    .or(`last_read_at.is.null,last_read_at.lt.${readAt}`);
+}

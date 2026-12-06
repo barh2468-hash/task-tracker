@@ -4,7 +4,9 @@ import { useMessage } from '../../context/MessageContext.jsx';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh.js';
 import * as chatApi from '../../services/api/chat.js';
 import { projectReferenceBody } from './chatEvents.js';
+import { unreadMessageTotal } from './inbox.js';
 import { useNotifications } from '../notifications/NotificationsContext.jsx';
+import { t } from '../language/LanguageContext.jsx';
 
 const ChatContext = createContext(null);
 
@@ -22,6 +24,8 @@ export function ChatProvider({ children }) {
   const [projectRoomsLoaded, setProjectRoomsLoaded] = useState(false);
   const [projectChatAvailable, setProjectChatAvailable] = useState(true);
   const projectChatAvailableRef = useRef(true);
+  const [markAllChatsReadBusy, setMarkAllChatsReadBusy] = useState(false);
+  const markAllChatsReadRef = useRef(false);
 
   async function loadConversations() {
     if (!profile || isViewer) return [];
@@ -248,18 +252,42 @@ export function ChatProvider({ children }) {
     );
   }
 
+  async function markAllChatsRead() {
+    if (!profile || isViewer || markAllChatsReadRef.current) return false;
+    markAllChatsReadRef.current = true;
+    setMarkAllChatsReadBusy(true);
+    const readAt = new Date().toISOString();
+    try {
+      const { error } = await chatApi.markAllChatConversationsRead(profile.id, readAt);
+      if (error) throw error;
+      const clearReadCounts = (items) => items.map((item) =>
+        Date.parse(item.last_message_at) > Date.parse(readAt)
+          ? item : { ...item, unread_count: 0 },
+      );
+      setConversations(clearReadCounts);
+      setProjectRooms(clearReadCounts);
+      // Reconcile counts for messages received after the cutoff.
+      await refreshChat();
+      setMessage(t('chat.markAllReadSuccess'), 'success');
+      return true;
+    } catch (error) {
+      console.warn('Mark all chats read failed:', error instanceof Error ? error.message : error);
+      setMessage(t('chat.markAllReadError'), 'error');
+      return false;
+    } finally {
+      markAllChatsReadRef.current = false;
+      setMarkAllChatsReadBusy(false);
+    }
+  }
+
   const unreadChatCount = useMemo(
-    () => conversations.reduce((total, item) => total + Number(item.unread_count || 0), 0),
+    () => unreadMessageTotal(conversations),
     [conversations],
   );
   // Muted rooms still show their own count on the project, but stay out of
   // the totals.
   const unreadProjectChatCount = useMemo(
-    () =>
-      projectRooms.reduce(
-        (total, item) => total + (item.muted ? 0 : Number(item.unread_count || 0)),
-        0,
-      ),
+    () => unreadMessageTotal(projectRooms, { excludeMuted: true }),
     [projectRooms],
   );
   const projectRoomsByProjectId = useMemo(
@@ -293,6 +321,7 @@ export function ChatProvider({ children }) {
     projectRoomsByProjectId,
     unreadProjectChatCount,
     loadConversations,
+    totalUnreadChatCount: unreadChatCount + unreadProjectChatCount,
     createConversation,
     deleteConversation,
     hideConversation,
@@ -304,6 +333,8 @@ export function ChatProvider({ children }) {
     editMessage,
     deleteMessage,
     markConversationRead,
+    markAllChatsRead,
+    markAllChatsReadBusy,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

@@ -31,6 +31,7 @@ import ProjectWorkspaceNavigation from '../features/projects/components/ProjectW
 import { useLanguage } from '../features/language/LanguageContext.jsx';
 import { useChat } from '../features/chat/ChatContext.jsx';
 import { localeForLanguage } from '../features/language/locale.js';
+import { unreadBadgeText } from '../features/chat/inbox.js';
 import { languageOptions } from '../features/language/languages.js';
 import ViewerInformationPage, { viewerDatasetForPath } from './ViewerInformationPage.jsx';
 
@@ -40,9 +41,9 @@ export default function DashboardLayout() {
   const { message, messageTone, setMessage } = useMessage();
   const ToastIcon = messageTone === 'error' ? AlertCircle : messageTone === 'info' ? Info : CheckCircle;
   const { unreadCount } = useNotifications();
-  const { unreadChatCount, unreadProjectChatCount } = useChat();
-  // The number counts personal chats only; project rooms add just a dot.
-  const onlyProjectChatUnread = unreadChatCount === 0 && unreadProjectChatCount > 0;
+  const { unreadChatCount, unreadProjectChatCount, totalUnreadChatCount } = useChat();
+  const chatEntryPath = unreadChatCount === 0 && unreadProjectChatCount > 0
+    ? '/app/chat?view=projects' : '/app/chat';
   const { language, setLanguage } = useLanguage();
   const { stats } = useProjectStats();
   const location = useLocation();
@@ -103,7 +104,7 @@ export default function DashboardLayout() {
   }, [language, notificationsOpen]);
 
   function openTab(path) {
-    navigate(path);
+    navigate(path === '/app/chat' ? chatEntryPath : path);
   }
 
   function toggleChat() {
@@ -115,7 +116,7 @@ export default function DashboardLayout() {
           : '/app/attendance',
       );
     } else {
-      navigate(onlyProjectChatUnread ? '/app/chat?view=projects' : '/app/chat', {
+      navigate(chatEntryPath, {
         state: {
           chatReturnTo: `${location.pathname}${location.search}${location.hash}`,
         },
@@ -212,7 +213,9 @@ export default function DashboardLayout() {
 
       <section className="container layout">
         <aside id="main-navigation" className="sidebar sidebarCompact" aria-label={t('תפריט ראשי')}>
-          <DashboardNavigation quoteUserId={session?.user?.id} isViewer={isViewer}
+          <DashboardNavigation
+            quoteUserId={session?.user?.id}
+            isViewer={isViewer}
             role={profile ? t(roleLabel[profile.role]) : t('משתמש')}
             isManager={isManager}
             isAdmin={isAdmin}
@@ -221,6 +224,7 @@ export default function DashboardLayout() {
             isProjectWorkspace={isProjectWorkspace}
             stats={stats}
             unreadCount={unreadCount}
+            unreadChatCount={totalUnreadChatCount}
             onOpenTab={openTab}
           />
         </aside>
@@ -249,7 +253,9 @@ export default function DashboardLayout() {
           )}
 
           {isProjectWorkspace && !projectDetailOpen && <ProjectWorkspaceNavigation stats={stats} />}
-          {isViewer && viewerDatasetForPath(location.pathname) ? <ViewerInformationPage initialDataset={viewerDatasetForPath(location.pathname)} /> : <Outlet />}
+          {isViewer && viewerDatasetForPath(location.pathname)
+            ? <ViewerInformationPage initialDataset={viewerDatasetForPath(location.pathname)} />
+            : <Outlet />}
         </section>
       </section>
 
@@ -259,26 +265,25 @@ export default function DashboardLayout() {
         onClick={toggleChat}
         aria-pressed={navActive('/app/chat')}
         aria-label={
-          unreadChatCount > 0
+          totalUnreadChatCount > 0
             ? t('צ׳אט פנימי, {{value0}} הודעות חדשות', {
-                value0: unreadChatCount.toLocaleString(localeForLanguage(language)),
+                value0: totalUnreadChatCount.toLocaleString(localeForLanguage(language)),
               })
-            : onlyProjectChatUnread
-              ? t('צ׳אט פנימי, הודעות חדשות בפרויקטים')
-              : t('צ׳אט פנימי')
+            : t('צ׳אט פנימי')
         }
         title={t('צ׳אט פנימי')}
       >
         <MessageCircle size={27} aria-hidden="true" />
-        {unreadChatCount > 0 && (
+        {totalUnreadChatCount > 0 && (
           <span className="floatingChatBadge" aria-hidden="true">
-            {unreadChatCount > 99 ? '99+' : unreadChatCount.toLocaleString(localeForLanguage(language))}
+            {unreadBadgeText(totalUnreadChatCount, localeForLanguage(language))}
           </span>
         )}
-        {onlyProjectChatUnread && <span className="floatingChatDot" aria-hidden="true" />}
       </button>
 
-      <MobileNavigation quoteUserId={session?.user?.id} isViewer={isViewer}
+      <MobileNavigation
+        quoteUserId={session?.user?.id}
+        isViewer={isViewer}
         role={profile ? t(roleLabel[profile.role]) : t('משתמש')}
         displayName={profile?.full_name || session?.user?.email}
         isManager={isManager}
@@ -287,13 +292,13 @@ export default function DashboardLayout() {
         pathname={location.pathname}
         isProjectWorkspace={isProjectWorkspace}
         stats={stats}
-        unreadChatCount={unreadChatCount}
+        unreadChatCount={totalUnreadChatCount}
         onLogout={logout}
         onOpenMore={() => setNotificationsOpen(false)}
         onOpenTab={(path) => {
           setNotificationsOpen(false);
           if (path === '/app/chat' && location.pathname !== '/app/chat') {
-            navigate(path, { state: { chatReturnTo: `${location.pathname}${location.search}${location.hash}` } });
+            navigate(chatEntryPath, { state: { chatReturnTo: `${location.pathname}${location.search}${location.hash}` } });
           } else openTab(path);
         }}
       />

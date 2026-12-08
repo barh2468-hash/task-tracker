@@ -124,8 +124,8 @@ export function formatExpenseDate(date, language) {
 
 export function receiptArchivePath(row) {
   const clean = (value) =>
-    String(value)
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
+    Array.from(String(value), (char) => (char.charCodeAt(0) < 32 ? '-' : char)).join('')
+      .replace(/[\\/:*?"<>|]/g, '-')
       .replace(/^\.+/, '')
       .trim()
       .slice(0, 100) || 'receipt';

@@ -5,6 +5,7 @@ import { heWorkDiary, enWorkDiary, elWorkDiary } from '../work-diary/translation
 import { heHydration, enHydration, elHydration } from '../hydration/translations.js';
 import { heQuotes, enQuotes, elQuotes } from '../quotes/translations.js';
 import { heWorkNotes, enWorkNotes, elWorkNotes } from '../projects/workNotesTranslations.js';
+import { heNetworkFolders, enNetworkFolders, elNetworkFolders } from '../projects/networkFolderTranslations.js';
 import { heHelpers, enHelpers, elHelpers } from '../helpers/translations.js';
 import { enManholeLayouts, elManholeLayouts } from '../manhole-layout/translations.js';
 import { enProjectWorkspace, elProjectWorkspace } from '../projects/translations.js';
@@ -25,6 +26,7 @@ import { heViewer, enViewer, elViewer } from '../auth/viewerTranslations.js';
 export { ptTranslations } from './pt.js';
 
 export const heTranslations = {
+  ...heNetworkFolders,
   'chat.markAllRead': 'סמן הכול כנקרא',
   'chat.markAllReadBusy': 'מסמן הכול כנקרא…',
   'chat.markAllReadSuccess': 'כל ההודעות בצ׳אט סומנו כנקראו.',
@@ -54,6 +56,7 @@ export const heTranslations = {
 };
 
 export const enTranslations = {
+  ...enNetworkFolders,
   'chat.markAllRead': 'Mark all as read',
   'chat.markAllReadBusy': 'Marking all as read…',
   'chat.markAllReadSuccess': 'All chat messages marked as read.',
@@ -1854,4 +1857,4 @@ const greekTranslations = {
     'Η εργασία "{{title}}" παραμένει ανοιχτή εδώ και {{days}} ημέρες.',
 };
 
-export const elTranslations = { ...elViewer, ...enTranslations, ...elPettyCash, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };
+export const elTranslations = { ...elViewer, ...enTranslations, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };

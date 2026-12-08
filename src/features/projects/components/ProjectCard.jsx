@@ -44,6 +44,7 @@ import ContinuationReportDialog from './ContinuationReportDialog.jsx';
 import DrawingBatchesPanel from './DrawingBatchesPanel.jsx';
 import ProjectHistoryPanel from './ProjectHistoryPanel.jsx';
 import ProjectWorkNotes from './ProjectWorkNotes.jsx';
+import ProjectFolderLink from './ProjectFolderLink.jsx';
 import ProjectSectionTabs from './ProjectSectionTabs.jsx';
 import { useChat } from '../../chat/ChatContext.jsx';
 import useProjectDialog from '../hooks/useProjectDialog.js';
@@ -746,6 +747,7 @@ export default function ProjectCard({ project, onBack, initialTab }) {
               </button>
             )}
           </div>
+          {isManager && <ProjectFolderLink project={project} />}
         </header>
         <div className="projectExpandedBody">
           <ProjectSectionTabs>

@@ -40,8 +40,9 @@ manager permissions. Install only on authorized managers' Windows accounts.
 The original `file:` button was reproduced doing nothing in the embedded browser.
 Edge's `IntranetFileLinksEnabled` policy does not support ordinary localhost HTTP
 pages; publishing the frontend alone does not enable direct access to network
-folders. The copyable path remains available as a secondary action. A mapped `X:`
-must refer to the same share on each manager's computer.
+folders. The copyable path remains available as a secondary action. Legacy
+installers used mapped drive paths. Version 1.2 requires UNC paths in the approved
+manifest and no longer depends on any mapped drive letter.
 
 Verification:
 
@@ -62,9 +63,34 @@ projects. All 419 unmatched folders were excluded from stored records. The proje
 count remained 445. Live transactional checks confirmed manager/admin read access
 and denied reads for all five other current staff roles; anonymous reads and
 authenticated writes are also denied. The selected order 2260975 displayed its
-matched folder link and path in the local app. Frontend publication is separate from this database activation.
+matched folder link and path in the local app. Frontend publication uses the Git-connected main branch.
 
 ## Native opener build and installation
+
+### Single-file installer for managers
+
+`MAYA-Folder-Opener-Setup.exe` is the self-contained installer for distribution to
+authorized managers. Run it normally under the manager's Windows account. It
+installs the embedded helper and approved 331-folder manifest, registers the
+existing per-user URI scheme and displays a completion message. No PowerShell,
+terminal, download or manual extraction is needed during installation. Version
+1.2 uses full UNC paths to the company share, independently of mapped drive
+letters. Existing installations must run the updated installer once. Company
+network access and folder permissions remain necessary.
+
+The installer uses current-user privileges, verifies embedded SHA-256 hashes and
+protects a pre-existing foreign handler. Existing owned installations can be
+updated. Installation errors trigger rollback of the known application files and
+owned registry values. The legacy uninstall script is retained for IT support.
+The installer is unsigned; organization application-control policy still applies.
+
+Validation: installer engine checked for fresh installation, reinstall, failure
+rollback, foreign-handler protection, payload integrity and actual Windows
+registry writes under an isolated temporary test key (20 checks). Testing did not
+modify the current user's real installed companion or protocol association.
+
+The build command below now produces the EXE installer as well as the companion.
+The PowerShell installer command remains available for developer/IT use.
 
 Source and installer: `integrations/project-folder-opener/`. The package is built
 locally with the preinstalled .NET Framework compiler; there are no downloaded
@@ -110,3 +136,19 @@ The embedded chat browser rendered the correct native URI but did not hand it
 off to Windows in this session. Use ordinary Chrome for direct opening; do not
 claim embedded-browser support from the successful Chrome check. Production deployment uses the Git-connected main branch. Other authorized
 managers need the same per-user companion installation on their own computers.
+
+## UNC upgrade — 2026-12-09
+
+The actual network share behind the user's mapped drive was read from Windows
+and validated using the UNC root and an existing project directory. The existing
+337 database links (331 distinct order numbers) were switched to that share's
+UNC paths. No projects were inserted and no permissions were changed.
+
+Installer version 1.2 includes all 331 approved UNC paths. The build now rejects
+drive-letter manifests to prevent recurrence. Every existing manager installation
+must run the updated installer once. The current user's companion was updated
+and verified opening order 2260564 directly from the installed MAYA Windows app;
+Explorer showed the full UNC directory path. A separate Chrome window was not
+required for this check. Company network access and share permissions still apply.
+
+Delivery: `outputs/project-folder-opener/MAYA-Folder-Opener-Setup-v1.2.exe`.

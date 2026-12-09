@@ -46,8 +46,12 @@ public static class FolderOpenerTests
         File.WriteAllText(file, header + "2260969\tX:\\עבודות בפועל\\שוטף קטנים\\22609690 - partial\n", new UTF8Encoding(false));
         Reject(() => FolderOpener.ReadManifest(file), "Prefix mismatch rejected");
         File.WriteAllText(file, header + row, new UTF8Encoding(false));
+        string uncHeader = "MAYA-FOLDER-LINKS/1\nROOT\t\\\\server\\share\\projects\n";
+        string uncRow = "2260969\t\\\\server\\share\\projects\\2260969 - Hebrew & Greek\n";
+        File.WriteAllText(file, uncHeader + uncRow, new UTF8Encoding(false));
+        Check(FolderOpener.ReadManifest(file)["2260969"] == @"\\server\share\projects\2260969 - Hebrew & Greek", "UNC folder opening does not depend on a mapped drive letter");
         foreach (var pair in FolderOpener.ReadManifest(Path.Combine(args[1], "folders.tsv")))
-            Check(pair.Key.Length == 7 && pair.Value.StartsWith("X:\\", StringComparison.Ordinal), "Approved package manifest");
+            Check(pair.Key.Length == 7 && FolderOpener.ValidatePath(pair.Value) == pair.Value, "Approved drive-independent package manifest");
         Console.WriteLine("Verified " + checks + " checks: protocol parsing, command injection rejection, traversal rejection, restricted root, exact order numbers and approved directory manifest.");
         return 0;
     }

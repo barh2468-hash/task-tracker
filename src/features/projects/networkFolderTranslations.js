@@ -10,7 +10,7 @@ const entries = [
   ['copy', 'העתקת נתיב', 'Copy path', 'Αντιγραφή διαδρομής'],
   ['copying', 'מעתיק…', 'Copying…', 'Αντιγραφή…'],
   ['copied', 'הנתיב הועתק.', 'Path copied.', 'Η διαδρομή αντιγράφηκε.'],
-  ['copyError', 'ההעתקה נכשלה. אפשר להעתיק ידנית מהשדה.', 'Copy failed. You can copy the path manually from the field.', 'Η αντιγραφή απέτυχε. Μπορείτε να αντιγράψετε τη διαδρομή χειροκίνητα από το πεδίο.'],
+  ['copyError', 'העתקת הנתיב נכשלה. נסה שוב.', 'Could not copy the path. Please try again.', 'Δεν ήταν δυνατή η αντιγραφή της διαδρομής. Δοκιμάστε ξανά.'],
   ['path', 'נתיב תיקיית הפרויקט', 'Project folder path', 'Διαδρομή φακέλου έργου'],
   ['help', 'פתיחה ישירה דורשת MAYA Folder Opener בגרסה 1.2 ומעלה, במחשב Windows עם גישה לרשת החברה. אות הכונן במחשב אינה משנה. אם הדפדפן מבקש לפתוח את הרכיב, יש לאשר פתיחה.', 'Direct opening requires MAYA Folder Opener version 1.2 or later on a Windows computer with access to the company network. The local drive letter does not matter. If the browser asks to open the application, allow it to open.', 'Το άμεσο άνοιγμα απαιτεί MAYA Folder Opener έκδοση 1.2 ή νεότερη σε υπολογιστή Windows με πρόσβαση στο εταιρικό δίκτυο. Το τοπικό γράμμα μονάδας δεν έχει σημασία. Εάν το πρόγραμμα περιήγησης ζητήσει να ανοίξει την εφαρμογή, επιτρέψτε το άνοιγμα.'],
   ['native.invalidRequest', 'בקשת פתיחת התיקייה אינה תקינה. יש לפתוח את התיקייה מתוך הפרויקט באפליקציית MAYA.', 'The folder-opening request is invalid. Open the folder from its project in MAYA.', 'Το αίτημα ανοίγματος φακέλου δεν είναι έγκυρο. Ανοίξτε τον φάκελο από το έργο του στο MAYA.'],

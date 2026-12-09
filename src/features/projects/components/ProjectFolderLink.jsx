@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, FolderOpen, LoaderCircle } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth.js';
@@ -12,7 +12,6 @@ export function ProjectFolderContent({ orderNumber, folder, loading, error, onRe
   useTranslation();
   const { language } = useLanguage();
   const [copyStatus, setCopyStatus] = useState('');
-  const pathRef = useRef(null);
   const url = folder && folder.order_number === orderNumber && folderFileUrl(folder.folder_path)
     ? folderOpenUrl(orderNumber, language) : null;
 
@@ -23,14 +22,11 @@ export function ProjectFolderContent({ orderNumber, folder, loading, error, onRe
       setCopyStatus('copied');
     } catch {
       setCopyStatus('copyError');
-      pathRef.current?.focus();
-      pathRef.current?.select();
     }
   }
 
   return (
     <section className="projectFolder" aria-label={t('projectFolder.title')} aria-busy={loading}>
-      <h3><FolderOpen size={18} aria-hidden="true" />{t('projectFolder.title')}</h3>
       {loading ? (
         <p className="muted" role="status"><LoaderCircle size={16} className="spinIcon" aria-hidden="true" />{t('projectFolder.loading')}</p>
       ) : error ? (
@@ -50,9 +46,6 @@ export function ProjectFolderContent({ orderNumber, folder, loading, error, onRe
               <Copy size={17} aria-hidden="true" />{t(copyStatus === 'copying' ? 'projectFolder.copying' : 'projectFolder.copy')}
             </button>
           </div>
-          <p className="muted projectFolderMatch">{t('projectFolder.matched', { number: orderNumber })}</p>
-          <textarea ref={pathRef} rows={2} readOnly dir="ltr" value={folder.folder_path} aria-label={t('projectFolder.path')} />
-          <p className="muted projectFolderHelp">{t('projectFolder.help')}</p>
           {copyStatus && copyStatus !== 'copying' && <p role={copyStatus === 'copyError' ? 'alert' : 'status'}>{t(`projectFolder.${copyStatus}`)}</p>}
         </>
       )}

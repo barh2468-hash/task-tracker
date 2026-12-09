@@ -8,6 +8,9 @@
 //  - "תאריך הפקת החשבונית" -> issue date
 //  - totals: "סה"כ סכומים ב-18% מע"מ", "סה"כ מע"מ", "סה"כ כולל מע"מ"
 //  - per-vehicle rows: amount before VAT | trips | vehicle number
+//  - refund / credit rows in the charges table on page 1, e.g. ["-","25.98","נסיעות","עבור","תשלומים"]
+//    (a trip charged on an earlier invoice and credited back). They are not on any
+//    vehicle row, so the vehicle rows add up to the taxable total minus these refunds.
 
 import { toCents } from '../fuel/parseDelekReport.js';
 
@@ -60,6 +63,15 @@ export function parseTollPages(pages) {
     vehicles.push({ plate: formatPlate(vehicle), plateDigits: vehicle, exVatCents: toCents(amount), trips: Number(trips) });
   }
 
+  // Refund rows lead with a negative amount, either as one token ("-25.98") or as "-" then "25.98".
+  // The trip-detail refund rows on later pages start with a date, so they are not counted again.
+  let refundCents = 0;
+  for (const { tokens, text } of lines) {
+    if (text.includes('סה"כ')) continue;
+    if (tokens[0] === '-' && DECIMAL_PATTERN.test(tokens[1] ?? '')) refundCents -= toCents(tokens[1]);
+    else if (/^-\d/.test(tokens[0]) && DECIMAL_PATTERN.test(tokens[0])) refundCents += toCents(tokens[0]);
+  }
+
   const missing = [];
   if (!invoiceNumber) missing.push('מספר חשבונית המס');
   if (!issueDate) missing.push('תאריך הפקת החשבונית');
@@ -69,5 +81,5 @@ export function parseTollPages(pages) {
   if (!vehicles.length) missing.push('פירוט חיובים לרכב');
   if (missing.length) throw new Error(`הקובץ לא זוהה כחשבונית מס של כביש 6 — לא נמצא: ${missing.join(', ')}.`);
 
-  return { invoiceNumber, allocationNumber, issueDate, taxableCents, vatCents, totalCents, vehicles };
+  return { invoiceNumber, allocationNumber, issueDate, taxableCents, vatCents, totalCents, vehicles, refundCents };
 }

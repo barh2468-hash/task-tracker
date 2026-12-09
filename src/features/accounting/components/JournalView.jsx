@@ -98,6 +98,14 @@ export default function JournalView({ journal, fileName, onSaveCard }) {
             <span>{t('פער מע"מ שנכנס לרכב האחרון')} ({journal.lastPlate})</span>
           </div>
         </div>
+        {journal.refundCents ? (
+          <div className="equipmentMetric orange">
+            <div>
+              <strong>{money(journal.refundCents)}</strong>
+              <span>{t('החזר שירד מהרכב האחרון ({{plate}})', { plate: journal.lastPlate })}</span>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="card" style={{ padding: 18 }}>

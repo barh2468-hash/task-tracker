@@ -1687,6 +1687,12 @@ const entries = [
     "Estrada 6 — importar para SAP"
   ],
   [
+    "החזר שירד מהרכב האחרון ({{plate}})",
+    "Refund deducted from the last vehicle ({{plate}})",
+    "Επιστροφή που αφαιρέθηκε από το τελευταίο όχημα ({{plate}})",
+    "Reembolso deduzido do último veículo ({{plate}})"
+  ],
+  [
     "כביש 6 — יבוא תנועות יומן לסאפ",
     "Route 6 — import journal entries to SAP",
     "Οδός 6 — εισαγωγή λογιστικών εγγραφών στο SAP",

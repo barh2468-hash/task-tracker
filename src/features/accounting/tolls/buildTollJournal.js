@@ -10,6 +10,10 @@ import {
 } from '../fuel/fuelConfig.js';
 import { balanceCheck, money, pad, sapDate } from '../fuel/journalCommon.js';
 
+/** Reference 2: the invoice number; for a truck only its last `refDigits` digits. */
+export const invoiceRef2 = (invoiceNumber, truckCfg) =>
+  truckCfg ? invoiceNumber.replace(/\D/g, '').slice(-truckCfg.refDigits) : invoiceNumber;
+
 /**
  * Journal entries for one Road 6 tax invoice. All maths is in integer cents.
  *
@@ -27,13 +31,16 @@ const TOLL_OPTIONS = {
   remark: (issueDate) => `${TOLL_REMARK_PREFIX} ${pad(issueDate.month)}.${String(issueDate.year).slice(2)}`,
   // Reference 2 = invoice number (trucks: its last digits), reference 3 = allocation number.
   refs: ({ invoiceNumber, allocationNumber }, truckCfg) => ({
-    ref2: truckCfg ? invoiceNumber.replace(/\D/g, '').slice(-truckCfg.refDigits) : invoiceNumber,
+    ref2: invoiceRef2(invoiceNumber, truckCfg),
     ref3: allocationNumber,
   }),
 };
 
 export function buildTollJournal(invoice, cardFor, options = TOLL_OPTIONS) {
   const { invoiceNumber, issueDate, taxableCents, vatCents, totalCents, vehicles } = invoice;
+  // Refunds on the invoice (negative, not tied to a vehicle row). The general-vehicle card is
+  // built from the invoice totals, so the split below takes them off the last vehicle.
+  const refundCents = invoice.refundCents || 0;
   const dateText = sapDate(issueDate);
   const remark = options.remark(issueDate);
   const header = (truckCfg) => ({ posting: dateText, due: dateText, document: dateText, vat: dateText, remarks: remark, ...options.refs(invoice, truckCfg) });
@@ -117,9 +124,14 @@ export function buildTollJournal(invoice, cardFor, options = TOLL_OPTIONS) {
   const expectedVat = Math.round((taxableCents * VAT_RATE_PERCENT) / 100);
   const checks = [
     {
-      ok: sumRowsCents === taxableCents,
-      label: `סכום הרכבים (${money(sumRowsCents)}) = סה"כ לפני מע"מ בחשבונית (${money(taxableCents)})`,
+      ok: sumRowsCents + refundCents === taxableCents,
+      label: refundCents
+        ? `סכום הרכבים (${money(sumRowsCents)}) + החזר (${money(refundCents)}) = סה"כ לפני מע"מ בחשבונית (${money(taxableCents)})`
+        : `סכום הרכבים (${money(sumRowsCents)}) = סה"כ לפני מע"מ בחשבונית (${money(taxableCents)})`,
     },
+    ...(refundCents
+      ? [{ ok: Boolean(lastRow), label: `ההחזר (${money(refundCents)}) ירד מהרכב האחרון${lastRow ? ` (${lastRow.plate})` : ''}` }]
+      : []),
     {
       ok: taxableCents + vatCents === totalCents,
       label: `חשבונית: ${money(taxableCents)} + מע"מ ${money(vatCents)} = ${money(totalCents)}`,
@@ -143,7 +155,9 @@ export function buildTollJournal(invoice, cardFor, options = TOLL_OPTIONS) {
     entries,
     checks,
     unmappedPlates,
-    gapCents,
+    // The VAT gap alone; the refund that the last vehicle also absorbs is reported separately.
+    gapCents: gapCents - refundCents,
+    refundCents,
     lastPlate: lastRow ? lastRow.plate : '',
     ok: checks.every((check) => check.ok),
     period: { year: issueDate.year, month: issueDate.month },

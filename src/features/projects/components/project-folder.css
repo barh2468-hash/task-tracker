@@ -2,7 +2,7 @@
   margin-block-start: 12px;
   min-width: 0;
 }
-.projectFolderActions, .projectFolder > p[role='status'] {
+.projectFolderActions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -22,7 +22,7 @@
   color: #164e8a;
 }
 .projectFolderOpen:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-.projectFolder > p { margin-block: 8px 0; font-size: 13px; }
+.projectFolderCopy { background: #fff; color: var(--navy, #0b2348); border: 1px solid var(--line, #dbe3ef); }
 @media (max-width: 600px) {
   .projectFolderActions > * { flex: 1 1 150px; white-space: normal; text-align: center; }
 }

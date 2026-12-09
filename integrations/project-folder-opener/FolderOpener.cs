@@ -5,6 +5,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Maya.ProjectFolders
@@ -12,7 +13,7 @@ namespace Maya.ProjectFolders
     public static class FolderOpener
     {
         private static readonly Regex Request = new Regex(
-            @"\Amaya-project-folder://open/([0-9]{7})\?lang=(he|en|el)\z",
+            @"\Amaya-project-folder://(open|copy)/([0-9]{7})\?lang=(he|en|el)\z",
             RegexOptions.CultureInvariant);
         private static readonly Regex OrderPrefix = new Regex(@"\A([0-9]{7})(?=\s|[-–—]|$)", RegexOptions.CultureInvariant);
         private static readonly Regex ShellNamespace = new Regex(@"\.\{[0-9a-f-]{36}\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -22,13 +23,21 @@ namespace Maya.ProjectFolders
 
         public static bool TryRequest(string value, out string order, out string language)
         {
+            string action;
+            return TryRequest(value, out order, out language, out action);
+        }
+
+        public static bool TryRequest(string value, out string order, out string language, out string action)
+        {
             order = null;
             language = "en";
+            action = null;
             if (value == null || value.Length > 128) return false;
             Match match = Request.Match(value);
             if (!match.Success) return false;
-            order = match.Groups[1].Value;
-            language = match.Groups[2].Value;
+            action = match.Groups[1].Value;
+            order = match.Groups[2].Value;
+            language = match.Groups[3].Value;
             return true;
         }
 
@@ -50,45 +59,118 @@ namespace Maya.ProjectFolders
             return Path.GetFullPath(value);
         }
 
-        public static Dictionary<string, string> ReadManifest(string file)
+        public static List<string> ReadRoots(string file)
         {
-            if (new FileInfo(file).Length > 2 * 1024 * 1024) throw new InvalidDataException("manifest_too_large");
+            if (new FileInfo(file).Length > 16384) throw new InvalidDataException("manifest_too_large");
             string[] lines = File.ReadAllLines(file, new UTF8Encoding(false, true));
-            if (lines.Length < 3 || lines.Length > 10002 || lines[0] != "MAYA-FOLDER-LINKS/1" || !lines[1].StartsWith("ROOT\t", StringComparison.Ordinal))
+            if (lines.Length < 2 || lines.Length > 5 || lines[0] != "MAYA-FOLDER-ROOTS/2")
                 throw new InvalidDataException("invalid_manifest");
-            string root = ValidatePath(lines[1].Substring(5));
-            var folders = new Dictionary<string, string>(StringComparer.Ordinal);
-            for (int i = 2; i < lines.Length; i++)
+            var roots = new List<string>();
+            for (int i = 1; i < lines.Length; i++)
             {
-                string[] entry = lines[i].Split('\t');
-                if (entry.Length != 2 || !Regex.IsMatch(entry[0], @"\A[0-9]{7}\z") || folders.ContainsKey(entry[0]))
-                    throw new InvalidDataException("ambiguous_manifest");
-                string folder = ValidatePath(entry[1]);
-                if (!String.Equals(Path.GetDirectoryName(folder), root, StringComparison.OrdinalIgnoreCase) ||
-                    OrderPrefix.Match(Path.GetFileName(folder)).Groups[1].Value != entry[0])
-                    throw new InvalidDataException("folder_outside_root");
-                folders.Add(entry[0], folder);
+                if (!lines[i].StartsWith("ROOT\t", StringComparison.Ordinal)) throw new InvalidDataException("invalid_manifest");
+                string root = ValidatePath(lines[i].Substring(5));
+                if (!root.StartsWith(@"\\", StringComparison.Ordinal) || root.TrimStart('\\').Split('\\').Length < 3)
+                    throw new InvalidDataException("unc_project_root_required");
+                foreach (string previous in roots)
+                    if (Within(root, previous) || Within(previous, root)) throw new InvalidDataException("overlapping_roots");
+                roots.Add(root);
             }
-            return folders;
+            return roots;
+        }
+
+        private static bool Within(string path, string root)
+        {
+            return String.Equals(path, root, StringComparison.OrdinalIgnoreCase) || path.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void CheckDirectory(string path)
+        {
+            // Reject redirection at every ancestor, not just at the final folder.
+            for (string current = path; current != null; current = Path.GetDirectoryName(current))
+            {
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("reparse_point");
+                if (String.Equals(current, Path.GetPathRoot(current), StringComparison.OrdinalIgnoreCase)) break;
+            }
+        }
+
+        public static string ResolveFolder(IEnumerable<string> roots, string order)
+        {
+            if (!Regex.IsMatch(order ?? "", @"\A[0-9]{7}\z")) throw new InvalidDataException("invalid_order");
+            string found = null;
+            int visited = 0;
+            foreach (string value in roots)
+            {
+                string root = ValidatePath(value);
+                CheckDirectory(root);
+                var pending = new Queue<KeyValuePair<string, int>>();
+                pending.Enqueue(new KeyValuePair<string, int>(root, 0));
+                while (pending.Count > 0)
+                {
+                    var item = pending.Dequeue();
+                    foreach (string candidate in Directory.EnumerateDirectories(item.Key))
+                    {
+                        if (++visited > 20000) throw new IOException("scan_limit");
+                        string path = ValidatePath(candidate);
+                        if (!Within(path, root)) throw new InvalidDataException("outside_root");
+                        Match prefix = OrderPrefix.Match(Path.GetFileName(path));
+                        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                        {
+                            if (prefix.Success && prefix.Groups[1].Value == order) throw new IOException("reparse_point");
+                            continue;
+                        }
+                        if (prefix.Success)
+                        {
+                            if (prefix.Groups[1].Value != order) continue;
+                            if (found != null && !String.Equals(found, path, StringComparison.OrdinalIgnoreCase))
+                                throw new FolderLookupException("ambiguous");
+                            found = path;
+                            // Order folders are leaves: never scan project contents.
+                        }
+                        // Project hierarchy: root / customer / optional group / order.
+                        // Do not descend into document trees or unrelated deep folders.
+                        else if (item.Value < 2)
+                            pending.Enqueue(new KeyValuePair<string, int>(path, item.Value + 1));
+                    }
+                }
+            }
+            if (found == null) throw new FolderLookupException("unknownOrder");
+            CheckDirectory(found);
+            return found;
         }
 
         [STAThread]
         public static int Main(string[] args)
         {
             string order = null;
+            string action = null;
             string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-            if (args.Length != 1 || !TryRequest(args[0], out order, out language))
+            if (args.Length != 1 || !TryRequest(args[0], out order, out language, out action))
             {
                 Show("invalidRequest", language, order);
                 return 2;
             }
             try
             {
-                var folders = ReadManifest(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "folders.tsv"));
+                var roots = ReadRoots(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "folders.tsv"));
                 string path;
-                if (!folders.TryGetValue(order, out path)) { Show("unknownOrder", language, order); return 3; }
-                if (!Directory.Exists(path)) { Show("unavailable", language, order); return 4; }
-                if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) { Show("unavailable", language, order); return 4; }
+                try
+                {
+                    var lookup = Task.Factory.StartNew(() => ResolveFolder(roots, order));
+                    if (!lookup.Wait(30000)) { Show("unavailable", language, order); return 4; }
+                    path = lookup.Result;
+                }
+                catch (AggregateException error)
+                {
+                    var lookupError = error.GetBaseException() as FolderLookupException;
+                    Show(lookupError == null ? "unavailable" : lookupError.Message, language, order);
+                    return 4;
+                }
+                if (action == "copy")
+                {
+                    try { Clipboard.SetDataObject(path, true, 3, 100); Show("copied", language, order); return 0; }
+                    catch (ExternalException) { Show("copyError", language, order); return 7; }
+                }
                 // Pass the validated directory as a native parameter, never as a
                 // terminal command, shell expression, executable or URL payload.
                 if (ShellExecute(IntPtr.Zero, "open", path, null, null, 1).ToInt64() <= 32)
@@ -110,5 +192,10 @@ namespace Maya.ProjectFolders
             MessageBox.Show(NativeMessages.Get("projectFolder.native." + key, language).Replace("{{number}}", order ?? ""),
                 "MAYA Folder Opener", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+    }
+
+    public sealed class FolderLookupException : Exception
+    {
+        public FolderLookupException(string key) : base(key) { }
     }
 }

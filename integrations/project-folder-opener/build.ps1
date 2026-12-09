@@ -1,7 +1,6 @@
 param(
-  [Parameter(Mandatory = $true)][string]$FolderList,
-  [Parameter(Mandatory = $true)][string]$ApprovedOrders,
-  [string]$OutputDirectory = 'tmp/project-folder-opener'
+  [Parameter(Mandatory = $true)][string]$RootsFile,
+  [string]$OutputDirectory = 'tmp/project-folder-opener-v1.3'
 )
 $ErrorActionPreference = 'Stop'
 $repositoryPath = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -9,7 +8,7 @@ $outputPath = [IO.Path]::GetFullPath((Join-Path $repositoryPath $OutputDirectory
 $compilerPath = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 Push-Location $repositoryPath
 try {
-  & node (Join-Path $PSScriptRoot 'build.mjs') $FolderList $ApprovedOrders $outputPath
+  & node (Join-Path $PSScriptRoot 'build.mjs') $RootsFile $outputPath
   if ($LASTEXITCODE -ne 0) { throw 'Package preparation failed.' }
   $sourcePath = Join-Path $PSScriptRoot 'FolderOpener.cs'
   $generatedPath = Join-Path $outputPath 'NativeMessages.generated.cs'

@@ -3,5 +3,5 @@ using System.Reflection;
 [assembly: AssemblyDescription("Per-user installer for approved MAYA project folder links")]
 [assembly: AssemblyCompany("MAYA")]
 [assembly: AssemblyProduct("MAYA Folder Opener")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]

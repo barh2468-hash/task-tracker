@@ -35,10 +35,11 @@ export function folderFileUrl(path) {
   return drive ? `file:///${drive[1].toUpperCase()}:/${encoded}/` : `file://${encodeURIComponent(unc[1])}/${encoded}/`;
 }
 
-// The installed Windows handler resolves this number against its approved local
-// manifest. Never send a filesystem path, executable or shell command in a URI.
-export function folderOpenUrl(orderNumber, language = 'he') {
+// The Windows companion searches only its locally configured network roots.
+// Never send a filesystem path, executable or shell command in a URI.
+export function folderOpenUrl(orderNumber, language = 'he', action = 'open') {
   if (String(orderNumber).length !== 7 || !/^[0-9]{7}$/.test(String(orderNumber))) return null;
+  if (!['open', 'copy'].includes(action)) return null;
   const folderLanguage = ['he', 'en', 'el'].includes(language) ? language : 'en';
-  return `maya-project-folder://open/${orderNumber}?lang=${folderLanguage}`;
+  return `maya-project-folder://${action}/${orderNumber}?lang=${folderLanguage}`;
 }

@@ -140,7 +140,7 @@ namespace Maya.ProjectFolders
                     File.WriteAllBytes(Path.Combine(root, name), payload[name]);
                 }
                 // Reuse the same path and order validation as the actual opener.
-                FolderOpener.ReadManifest(Path.Combine(root, "folders.tsv"));
+                FolderOpener.ReadRoots(Path.Combine(root, "folders.tsv"));
                 protocolTouched = true;
                 protocol.Write(new ProtocolRegistration { Exists = true, Description = "URL:MAYA Project Folder", Owner = Owner, IsUrl = true, Command = Command(root) });
                 ProtocolRegistration installed = protocol.Read();

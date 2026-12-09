@@ -38,10 +38,13 @@ public static class SetupTests
         SetupCore.Install(payload, root, protocol);
         Check(protocol.Read().Owner == SetupCore.Owner && protocol.Read().IsUrl, "Registration created");
         Check(protocol.Read().Command == SetupCore.Command(root), "Executable and argument are quoted");
-        Check(FolderOpener.ReadManifest(Path.Combine(root, "folders.tsv")).Count == 331, "Only approved folders included");
+        Check(FolderOpener.ReadRoots(Path.Combine(root, "folders.tsv")).Count == 2, "Only the two approved network roots included");
         foreach (string name in SetupPayload.Files) Check(File.Exists(Path.Combine(root, name)), "Installed " + name);
         SetupCore.Install(payload, root, protocol);
         Check(protocol.Read().Command == SetupCore.Command(root), "Reinstall is idempotent");
+        File.WriteAllText(Path.Combine(root, "folders.tsv"), "MAYA-FOLDER-LINKS/1\nROOT\tX:\\legacy\n2260969\tX:\\legacy\\2260969 - old\n");
+        SetupCore.Install(payload, root, protocol);
+        Check(FolderOpener.ReadRoots(Path.Combine(root, "folders.tsv")).Count == 2, "Version 1.2 manifest upgraded to automatic network discovery");
 
         File.WriteAllText(Path.Combine(root, "keep.txt"), "unrelated file");
         protocol.FailNextWrite = true;

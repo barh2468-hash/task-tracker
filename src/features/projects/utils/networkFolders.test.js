@@ -38,6 +38,8 @@ test('all messages and accessibility labels are connected in Hebrew, English and
 
 test('native folder links carry only an exact order number and an allowed display language', () => {
   assert.equal(folderOpenUrl('2260969', 'he'), 'maya-project-folder://open/2260969?lang=he');
+  assert.equal(folderOpenUrl('2260969', 'en', 'copy'), 'maya-project-folder://copy/2260969?lang=en');
+  assert.equal(folderOpenUrl('2260969', 'he', 'delete'), null);
   for (const value of ['22609690', '2260969\n', '2260969?path=C:/Windows', '../2260969', 'X:\\folder', 'javascript:alert(1)']) {
     assert.equal(folderOpenUrl(value, 'he'), null);
   }

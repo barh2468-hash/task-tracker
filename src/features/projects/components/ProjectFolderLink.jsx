@@ -27,7 +27,7 @@ export function ProjectFolderContent({ orderNumber }) {
 }
 
 export default function ProjectFolderLink({ project }) {
-  const { isManager } = useAuth();
-  if (!isManager) return null;
+  const { isManager, isDrafter } = useAuth();
+  if (!isManager && !isDrafter) return null;
   return <ProjectFolderContent orderNumber={getProjectOrderNumber(project)} />;
 }

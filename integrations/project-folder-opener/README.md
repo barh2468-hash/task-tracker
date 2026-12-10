@@ -1,6 +1,6 @@
 # MAYA Folder Opener 1.3
 
-Per-user Windows companion for the manager/admin-only project controls. Both
+Per-user Windows companion for the manager/admin/drafter project controls. Both
 Open project folder and Copy path resolve the current directory at click time.
 The URI contains only `open` or `copy`, an exact seven-digit order number and a
 supported display language, for example `maya-project-folder://open/2260969?lang=he`.
@@ -19,9 +19,9 @@ produce localized messages; existing Windows share permissions still apply.
 
 New and renamed project folders in this hierarchy work on the next click without
 updating the installer or importing a path into Supabase. The website shows the
-controls only for existing projects and manager/admin accounts. A custom scheme
+controls only for existing projects and manager/admin/drafter accounts. A custom scheme
 can be invoked by another website, so native validation and restricted roots are
-still required. Install only for authorized managers.
+still required. Install only for authorized managers and drafters.
 
 Build locally with the preinstalled .NET Framework compiler:
 
@@ -32,7 +32,7 @@ Build locally with the preinstalled .NET Framework compiler:
 The JSON input is an array of the two approved full UNC roots. Keep this input,
 the generated configuration and all binaries outside Git and public web assets.
 The build runs native and setup tests, then creates a self-contained
-`MAYA-Folder-Opener-Setup.exe`. Managers double-click the installer under their own
+`MAYA-Folder-Opener-Setup.exe`. Managers and drafters double-click the installer under their own
 Windows account. Version 1.3 replaces previous installations once; no PowerShell
 interaction, separate download, background service or elevated privileges are
 required. It registers only the existing per-user URI association under HKCU.

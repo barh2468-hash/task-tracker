@@ -747,7 +747,7 @@ export default function ProjectCard({ project, onBack, initialTab }) {
               </button>
             )}
           </div>
-          {isManager && <ProjectFolderLink project={project} />}
+          <ProjectFolderLink project={project} />
         </header>
         <div className="projectExpandedBody">
           <ProjectSectionTabs>

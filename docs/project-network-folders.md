@@ -2,7 +2,7 @@
 
 MAYA Folder Opener 1.3 resolves both opening and copying a project directory by its
 exact seven-digit order number at click time. The web controls are shown only to
-manager/admin accounts on existing project pages. No project is created from a
+manager/admin/drafter accounts on existing project pages. No project is created from a
 network directory, and no private network path is bundled with the public app.
 New projects no longer need a database folder record to display the controls.
 
@@ -12,7 +12,7 @@ root / customer / optional group / order. New and renamed order folders within
 this hierarchy work automatically. Duplicate order matches produce an error.
 The copy control also uses the companion to obtain the current path, then shows
 a localized confirmation after Windows copies it. Both controls require 1.3.
-Managers with 1.2 or older must run the new installer once.
+Managers and drafters with 1.2 or older must run the new installer once.
 
 See `integrations/project-folder-opener/README.md` for search bounds, validation,
 installer behavior and build instructions. Private UNC configuration and generated

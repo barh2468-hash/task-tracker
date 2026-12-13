@@ -29,6 +29,7 @@ import { loadPersonalAttendancePage } from './features/attendance/loadPersonalAt
 // projects list that most sessions land on.
 const TodayPage = lazy(() => import('./routes/TodayPage.jsx'));
 const FinanceCollectionsPage = lazy(() => import('./features/finance/FinanceCollectionsPage.jsx'));
+const LocalFinancePreview = import.meta.env.DEV ? lazy(() => import('./features/finance/LocalFinancePreview.jsx')) : null;
 const WorkPlanPage = lazy(() => import('./routes/WorkPlanPage.jsx'));
 const LocalWorkPlanPreview = import.meta.env.DEV
   ? lazy(() => import('./features/work-planning/LocalWorkPlanPreview.jsx'))
@@ -142,6 +143,7 @@ function AppRoot() {
 }
 
 export default function App() {
+  if (import.meta.env.DEV && window.location.pathname === '/local/finance') return <LanguageProvider><Suspense fallback={<LoadingScreen />}><LocalFinancePreview /></Suspense></LanguageProvider>;
   if (import.meta.env.DEV && window.location.pathname === '/local/petty-cash') return <LanguageProvider><Suspense fallback={<LoadingScreen />}><LocalPettyCashPreview /></Suspense></LanguageProvider>;
   if (import.meta.env.DEV && window.location.pathname === '/local/quotes') return <LanguageProvider><Suspense fallback={<LoadingScreen />}><LocalQuotesPreview /></Suspense></LanguageProvider>;
   if (import.meta.env.DEV && window.location.pathname === '/local/demo') {

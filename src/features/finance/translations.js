@@ -1,4 +1,12 @@
+import {
+  heFinanceWorkspace,
+  enFinanceWorkspace,
+  elFinanceWorkspace,
+} from './workspaceTranslations.js';
+import { heFinanceMail, enFinanceMail, elFinanceMail } from './mailTranslations.js';
 export const heFinance = {
+  ...heFinanceWorkspace,
+  ...heFinanceMail,
   'finance.role': 'כספים וגבייה',
   'finance.subtitle': 'סביבת העבודה לכספים וגבייה',
   'finance.agingTitle': 'גיול חשבונות',
@@ -10,6 +18,8 @@ export const heFinance = {
 };
 
 export const enFinance = {
+  ...enFinanceWorkspace,
+  ...enFinanceMail,
   'finance.role': 'Finance and Collections',
   'finance.subtitle': 'Finance and collections workspace',
   'finance.agingTitle': 'Accounts aging',
@@ -21,6 +31,8 @@ export const enFinance = {
 };
 
 export const elFinance = {
+  ...elFinanceWorkspace,
+  ...elFinanceMail,
   'finance.role': 'Οικονομικά και εισπράξεις',
   'finance.subtitle': 'Χώρος εργασίας οικονομικών και εισπράξεων',
   'finance.agingTitle': 'Ανάλυση παλαιότητας υπολοίπων',
@@ -28,5 +40,6 @@ export const elFinance = {
   'finance.language': 'Επιλογή γλώσσας',
   'finance.signOut': 'Αποσύνδεση',
   'finance.logo': 'Λογότυπο Maya',
-  'finance.accessDenied': 'Οι λογαριασμοί οικονομικών και εισπράξεων δεν έχουν πρόσβαση στα εργαλεία λειτουργίας.',
+  'finance.accessDenied':
+    'Οι λογαριασμοί οικονομικών και εισπράξεων δεν έχουν πρόσβαση στα εργαλεία λειτουργίας.',
 };

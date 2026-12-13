@@ -6,10 +6,20 @@ import { heTranslations, enTranslations, elTranslations } from '../language/reso
 
 test('finance labels, empty state and accessibility text translate in every required language', async () => {
   const i18n = i18next.createInstance();
-  await i18n.init({ fallbackLng: false, keySeparator: false, resources: {
-    he: { translation: heTranslations }, en: { translation: enTranslations }, el: { translation: elTranslations },
-  } });
-  for (const [language, dictionary] of Object.entries({ he: heFinance, en: enFinance, el: elFinance })) {
+  await i18n.init({
+    fallbackLng: false,
+    keySeparator: false,
+    resources: {
+      he: { translation: heTranslations },
+      en: { translation: enTranslations },
+      el: { translation: elTranslations },
+    },
+  });
+  for (const [language, dictionary] of Object.entries({
+    he: heFinance,
+    en: enFinance,
+    el: elFinance,
+  })) {
     await i18n.changeLanguage(language);
     assert.equal(i18n.dir(), language === 'he' ? 'rtl' : 'ltr');
     for (const key of Object.keys(heFinance)) {

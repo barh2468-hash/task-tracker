@@ -263,7 +263,9 @@ export function FinanceCollectionsWorkspace({
                       disabled={busy || !filtered.length}
                       onClick={() => {
                         setBusy(true);
-                        exportFinanceWorkbook(filtered, language, t)
+                        exportFinanceWorkbook(filtered, language, t, {
+                          splitByMonth: view === 'forecast' && !month,
+                        })
                           .catch(onFormError)
                           .finally(() => setBusy(false));
                       }}

@@ -307,6 +307,7 @@ const rows = [
     'Πρόβλεψη εισπράξεων και υπόλοιπα',
   ],
   ['excelSheet', 'גבייה', 'Collections', 'Εισπράξεις'],
+  ['excelNoMonth', 'ללא חודש צפי', 'No forecast month', 'Χωρίς μήνα πρόβλεψης'],
   ['excelFile', 'גבייה-{{date}}.xlsx', 'collections-{{date}}.xlsx', 'εισπράξεις-{{date}}.xlsx'],
   [
     'error.generic',

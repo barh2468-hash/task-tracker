@@ -1,8 +1,41 @@
-import { balance, paidAmount, status, localClock } from './model.js';
-export async function exportFinanceWorkbook(records, language, t) {
+import { balance, paidAmount, status, localClock, validDate, TIME_ZONE } from './model.js';
+import { localeForLanguage } from '../language/locale.js';
+
+export async function createFinanceWorkbook(records, language, t, { splitByMonth = false } = {}) {
   const ExcelJS = (await import('exceljs')).default,
     workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet(t('finance.excelSheet'), {
+  if (!splitByMonth) {
+    addCollectionsSheet(workbook, t('finance.excelSheet'), records, language, t);
+    return workbook;
+  }
+  const dated = records.filter((record) => validDate(record.expectedOn));
+  const years = [...new Set(dated.map((record) => record.expectedOn.slice(0, 4)))].sort();
+  if (!years.length) years.push(localClock().date.slice(0, 4));
+  const monthName = new Intl.DateTimeFormat(localeForLanguage(language), {
+    month: 'long',
+    ...(years.length > 1 ? { year: 'numeric' } : {}),
+    timeZone: TIME_ZONE,
+  });
+  for (const year of years) {
+    for (let month = 1; month <= 12; month++) {
+      const period = `${year}-${String(month).padStart(2, '0')}`;
+      addCollectionsSheet(
+        workbook,
+        monthName.format(new Date(`${period}-15T12:00:00Z`)),
+        dated.filter((record) => record.expectedOn.startsWith(period)),
+        language,
+        t,
+      );
+    }
+  }
+  const undated = records.filter((record) => !validDate(record.expectedOn));
+  if (undated.length)
+    addCollectionsSheet(workbook, t('finance.excelNoMonth'), undated, language, t);
+  return workbook;
+}
+
+function addCollectionsSheet(workbook, name, records, language, t) {
+  const sheet = workbook.addWorksheet(name, {
     views: [{ rightToLeft: language === 'he', state: 'frozen', ySplit: 5 }],
   });
   sheet.getColumn(1).width = 2;
@@ -21,7 +54,7 @@ export async function exportFinanceWorkbook(records, language, t) {
   ];
   sheet.getCell('B2').value = t('finance.excelTitle');
   sheet.getCell('B2').font = { name: 'Helvetica Neue', size: 14, bold: true };
-  sheet.getCell('B3').value = t('finance.excelSheet');
+  sheet.getCell('B3').value = name;
   columns.forEach((key, index) => {
     const cell = sheet.getCell(5, index + 2);
     cell.value = t(`finance.${key}`);
@@ -62,6 +95,10 @@ export async function exportFinanceWorkbook(records, language, t) {
     from: { row: 5, column: 2 },
     to: { row: Math.max(5, records.length + 5), column: columns.length + 1 },
   };
+}
+
+export async function exportFinanceWorkbook(records, language, t, options) {
+  const workbook = await createFinanceWorkbook(records, language, t, options);
   const bytes = await workbook.xlsx.writeBuffer(),
     url = URL.createObjectURL(
       new Blob([bytes], {

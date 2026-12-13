@@ -1,5 +1,6 @@
 import { ptAttendanceRecovery } from '../attendance/reportRecoveryTranslations.js';
 import { ptHydration } from '../hydration/translations.js';
+import { ptWhatsNew } from '../whats-new/translations.js';
 import { ptQuotes } from '../quotes/pt.js';
 // Portuguese (Portugal). Keep full keys and interpolation tokens in sync with resources.js.
 import { languageNames } from './languages.js';
@@ -18,6 +19,7 @@ export const ptTranslations = {
   'chat.unreadMessages': '{{count}} mensagens não lidas',
   ...ptAttendanceRecovery,
   ...ptHydration,
+  ...ptWhatsNew,
   ...ptQuotes,
   ...ptRecovery,
   'עדכון הצוות והערות לעבודה': 'Atualizar equipa e notas de trabalho',

@@ -4,6 +4,7 @@
 export function getTabTitle(pathname, searchParams, isManager) {
   if (pathname === '/app/petty-cash') return 'pettyCash.title';
   if (pathname === '/app/quotes') return 'quotes.title';
+  if (pathname === '/app/whats-new') return 'whatsNew.title';
   if (pathname === '/app/overview') return 'סקירה כללית';
   if (pathname === '/app/work-plan') return 'workPlan.title';
   if (pathname === '/app/attendance') return 'שעון נוכחות';

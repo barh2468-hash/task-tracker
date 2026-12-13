@@ -34,6 +34,8 @@ import { localeForLanguage } from '../features/language/locale.js';
 import { unreadBadgeText } from '../features/chat/inbox.js';
 import { languageOptions } from '../features/language/languages.js';
 import ViewerInformationPage, { viewerDatasetForPath } from './ViewerInformationPage.jsx';
+import WhatsNewDialog from '../features/whats-new/components/WhatsNewDialog.jsx';
+import WhatsNewButton from '../features/whats-new/components/WhatsNewButton.jsx';
 
 export default function DashboardLayout() {
   useTranslation();
@@ -107,6 +109,11 @@ export default function DashboardLayout() {
     navigate(path === '/app/chat' ? chatEntryPath : path);
   }
 
+  function openWhatsNew(path) {
+    setNotificationsOpen(false);
+    navigate(path);
+  }
+
   function toggleChat() {
     if (location.pathname === '/app/chat') {
       const returnTo = location.state?.chatReturnTo;
@@ -156,6 +163,12 @@ export default function DashboardLayout() {
               ))}
             </select>
           </label>
+          <WhatsNewButton
+            userId={session?.user?.id}
+            role={profile?.role}
+            pathname={location.pathname}
+            onOpen={openWhatsNew}
+          />
           <div className="notificationWrap">
             <button
               ref={notificationBellRef}
@@ -193,6 +206,14 @@ export default function DashboardLayout() {
         <Bell size={21} aria-hidden="true" />
         {unreadCount > 0 && <span aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </button>
+      <WhatsNewButton
+        className="mobileNotificationBell mobileWhatsNewButton"
+        size={21}
+        userId={session?.user?.id}
+        role={profile?.role}
+        pathname={location.pathname}
+        onOpen={openWhatsNew}
+      />
 
       <GprInboxAlert onNavigate={navigate} />
       {notificationsOpen && (
@@ -305,6 +326,14 @@ export default function DashboardLayout() {
       <AttendanceEndDialog />
       <ProjectWorkEndDialog />
       <ExitWorkDiary />
+      {session?.user?.id && profile?.role && (
+        <WhatsNewDialog
+          key={session.user.id}
+          userId={session.user.id}
+          role={profile.role}
+          pathname={location.pathname}
+        />
+      )}
     </main>
   );
 }

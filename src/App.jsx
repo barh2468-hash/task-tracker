@@ -47,6 +47,7 @@ const LocalGprPreview = import.meta.env.DEV
   : null;
 const HistoryPage = lazy(() => import('./routes/HistoryPage.jsx'));
 const NotificationsPage = lazy(() => import('./routes/NotificationsPage.jsx'));
+const WhatsNewPage = lazy(() => import('./routes/WhatsNewPage.jsx'));
 const LocalNotificationsPreview = import.meta.env.DEV
   ? lazy(() => import('./features/notifications/LocalNotificationsPreview.jsx'))
   : null;
@@ -316,6 +317,7 @@ export default function App() {
                     </Suspense>
                   }
                 />
+                <Route path="whats-new" element={<Suspense fallback={<LoadingScreen />}><WhatsNewPage /></Suspense>} />
                 <Route
                   path="exceptions"
                   element={

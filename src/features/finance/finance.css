@@ -1,0 +1,13 @@
+.financeWorkspace { min-height: 100dvh; background: #f4f7fb; color: #182d48; }
+.financeHeader { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.25rem clamp(1rem, 4vw, 3rem); background: #fff; border-bottom: 1px solid #dfe6ef; flex-wrap: wrap; }
+.financeBrand { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.financeBrand img { width: 72px; height: 60px; object-fit: contain; }
+.financeBrand h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.financeActions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.financeActions label { display: grid; gap: .25rem; font-size: .85rem; }
+.financeActions select { min-height: 42px; max-width: 100%; }
+.financeActions button { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.financeMain { max-width: 1000px; padding: 2rem 1rem; margin-inline: auto; }
+.financeEmpty { display: grid; justify-items: center; gap: 1rem; text-align: center; padding: clamp(1.5rem, 6vw, 4rem); overflow-wrap: anywhere; }
+.financeEmpty h2, .financeEmpty p { margin: 0; }
+@media (max-width: 540px) { .financeActions { width: 100%; justify-content: space-between; } }

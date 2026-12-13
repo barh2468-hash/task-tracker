@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isAdminRole, isManagerRole, isViewerRole, canViewAllRole } from './roles.js';
+import { isAdminRole, isFinanceCollectionsRole, isManagerRole, isViewerRole, canViewAllRole } from './roles.js';
 
 test('viewers have global visibility without manager or administrator privileges', () => {
   assert.equal(isViewerRole('viewer'), true);
@@ -21,4 +21,14 @@ test('administrators inherit manager capabilities', () => {
 test('administrator-only capabilities stay exclusive to administrators', () => {
   assert.equal(isAdminRole('admin'), true);
   assert.equal(isAdminRole('manager'), false);
+});
+
+test('finance and collections is separate from operational and administration roles', () => {
+  assert.equal(isFinanceCollectionsRole('finance_collections'), true);
+  for (const role of ['accounting', 'accounting_main', 'admin', 'manager', 'viewer', 'demo', undefined]) {
+    assert.equal(isFinanceCollectionsRole(role), false);
+  }
+  assert.equal(isManagerRole('finance_collections'), false);
+  assert.equal(isAdminRole('finance_collections'), false);
+  assert.equal(canViewAllRole('finance_collections'), false);
 });

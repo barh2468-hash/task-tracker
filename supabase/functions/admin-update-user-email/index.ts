@@ -42,7 +42,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const allowedRoles = new Set(['admin', 'manager', 'field_worker', 'drafter', 'accounting', 'accounting_main', 'demo']);
+const allowedRoles = new Set(['admin', 'manager', 'field_worker', 'drafter', 'accounting', 'accounting_main', 'finance_collections', 'demo']);
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });

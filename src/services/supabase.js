@@ -47,6 +47,7 @@ export const statusProgress = {
 export const appStatuses = statuses;
 
 export const roleLabel = {
+  finance_collections: 'finance.role',
   viewer: 'viewer.role',
   demo: 'demo.role',
   admin: 'מנהל ראשי',

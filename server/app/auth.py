@@ -26,4 +26,6 @@ async def current_user(authorization: str = Header(default="")) -> dict:
         raise HTTPException(403, "Profile required")
     if profile.json()[0]["role"] == "demo":
         raise HTTPException(403, "Demo accounts have read-only showcase access")
+    if profile.json()[0]["role"] == "finance_collections":
+        raise HTTPException(403, "finance.accessDenied")
     return user

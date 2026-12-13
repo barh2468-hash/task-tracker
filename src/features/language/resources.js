@@ -1,3 +1,4 @@
+import { heFinance, enFinance, elFinance } from '../finance/translations.js';
 import { hePettyCash, enPettyCash, elPettyCash } from '../petty-cash/translations.js';
 import { heAttendanceRecovery, enAttendanceRecovery, elAttendanceRecovery } from '../attendance/reportRecoveryTranslations.js';
 import { heAttendanceCorrection, enAttendanceCorrection, elAttendanceCorrection } from '../attendance/correctionTranslations.js';
@@ -26,6 +27,7 @@ import { heViewer, enViewer, elViewer } from '../auth/viewerTranslations.js';
 export { ptTranslations } from './pt.js';
 
 export const heTranslations = {
+  ...heFinance,
   ...heNetworkFolders,
   'chat.markAllRead': 'סמן הכול כנקרא',
   'chat.markAllReadBusy': 'מסמן הכול כנקרא…',
@@ -56,6 +58,7 @@ export const heTranslations = {
 };
 
 export const enTranslations = {
+  ...enFinance,
   ...enNetworkFolders,
   'chat.markAllRead': 'Mark all as read',
   'chat.markAllReadBusy': 'Marking all as read…',
@@ -1857,4 +1860,4 @@ const greekTranslations = {
     'Η εργασία "{{title}}" παραμένει ανοιχτή εδώ και {{days}} ημέρες.',
 };
 
-export const elTranslations = { ...elViewer, ...enTranslations, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };
+export const elTranslations = { ...elViewer, ...enTranslations, ...elFinance, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };

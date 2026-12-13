@@ -3,7 +3,7 @@ import { createContext, useEffect, useRef, useState } from 'react';
 import { envReady } from '../../services/supabase.js';
 import { translateAuthError } from '../../utils/authErrors.js';
 import * as authFeatureApi from './api.js';
-import { isAdminRole, isManagerRole, isViewerRole } from '../../utils/roles.js';
+import { isAdminRole, isFinanceCollectionsRole, isManagerRole, isViewerRole } from '../../utils/roles.js';
 
 export const AuthContext = createContext(null);
 
@@ -204,6 +204,7 @@ export function AuthProvider({ children }) {
   const isDemo = profile?.role === 'demo';
   const isAccountingMain = profile?.role === 'accounting_main';
   const isAccounting = isAccountingMain || profile?.role === 'accounting';
+  const isFinanceCollections = isFinanceCollectionsRole(profile?.role);
 
   const value = {
     session,
@@ -222,6 +223,7 @@ export function AuthProvider({ children }) {
     isDemo,
     isAccounting,
     isAccountingMain,
+    isFinanceCollections,
     login,
     signup,
     logout,

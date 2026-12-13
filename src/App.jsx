@@ -28,6 +28,7 @@ import { loadPersonalAttendancePage } from './features/attendance/loadPersonalAt
 // CSV-export-heavy reports) so the initial bundle stays close to the
 // projects list that most sessions land on.
 const TodayPage = lazy(() => import('./routes/TodayPage.jsx'));
+const FinanceCollectionsPage = lazy(() => import('./features/finance/FinanceCollectionsPage.jsx'));
 const WorkPlanPage = lazy(() => import('./routes/WorkPlanPage.jsx'));
 const LocalWorkPlanPreview = import.meta.env.DEV
   ? lazy(() => import('./features/work-planning/LocalWorkPlanPreview.jsx'))
@@ -118,8 +119,12 @@ function AppProviders({ children }) {
 // Accounting has its own mini layout/routes — it doesn't need the dashboard's
 // projects/attendance/chat/notifications providers.
 function AppRoot() {
-  const { isAccounting, isDemo, isViewer } = useAuth();
+  const { isAccounting, isDemo, isViewer, isFinanceCollections } = useAuth();
   const location = useLocation();
+  if (isFinanceCollections) {
+    if (location.pathname !== '/app/finance') return <Navigate to="/app/finance" replace />;
+    return <Suspense fallback={<LoadingScreen />}><FinanceCollectionsPage /></Suspense>;
+  }
   if (isViewer && (viewerPathBlocked(location.pathname) || ['/app/attendance', '/app/my-attendance', '/app/my-vehicle', '/app/projects/new', '/app/client-preview'].includes(location.pathname))) return <Navigate to="/app/projects" replace />;
   if (isDemo)
     return (
@@ -199,6 +204,7 @@ export default function App() {
                   }
                 />
                 <Route path="projects" element={<ProjectsPage />} />
+                <Route path="finance" element={<Suspense fallback={<LoadingScreen />}><FinanceCollectionsPage /></Suspense>} />
                 <Route path="petty-cash" element={<Suspense fallback={<LoadingScreen />}><PettyCashPage /></Suspense>} />
                 <Route path="quotes" element={<Suspense fallback={<LoadingScreen />}><QuotesPage /></Suspense>} />
                 <Route path="client-preview" element={null} />

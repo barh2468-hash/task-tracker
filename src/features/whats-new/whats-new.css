@@ -1,0 +1,75 @@
+.whatsNewDialog {
+  box-sizing: border-box;
+  width: min(600px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 28px 90px #061b3940;
+  text-align: start;
+  font-family: inherit;
+}
+.whatsNewDialog::backdrop { background: #071d38b8; backdrop-filter: blur(6px); }
+.whatsNewDialogHeader { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.whatsNewDialogHeader > div { flex: 1; min-width: 0; }
+.whatsNewDialogHeader h2 { margin: 0; font-size: clamp(21px, 5vw, 26px); line-height: 1.3; }
+.whatsNewDialogHeader p { margin: 6px 0 0; color: var(--muted); }
+.whatsNewDialogIcon {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; border-radius: 14px;
+  background: #e8f4fb; color: #087f95;
+}
+.whatsNewDialog .whatsNewDialogClose {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; min-width: 40px; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: #fff; color: var(--text); box-shadow: none; cursor: pointer;
+}
+.whatsNewItems { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.whatsNewItem {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: #f7fafd;
+}
+.whatsNewItemText { flex: 1; min-width: 0; }
+.whatsNewItemText h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
+.whatsNewItemText p { margin: 0; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+.whatsNewShowMe { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }
+.whatsNewDialogActions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.whatsNewDialogActions button { white-space: normal; }
+.whatsNewPage { display: grid; gap: 16px; }
+.whatsNewPage > .muted { margin: 0; }
+.whatsNewRelease h2 { margin: 0 0 14px; font-size: 18px; }
+/* Header button beside the notification bell (base look comes from .notificationBell). */
+.notificationBell .whatsNewDot {
+  top: -2px; left: -2px; right: auto;
+  width: 13px; min-width: 0; height: 13px; padding: 0;
+  background: var(--orange, #ff7f32);
+}
+/* body.language-en is set for every non-Hebrew language. */
+.language-en .notificationBell .whatsNewDot { left: auto; right: -2px; }
+@media (max-width: 1180px) {
+  /* Second floating circle, right after the mobile bell. */
+  .page .mobileNotificationBell.mobileWhatsNewButton { left: calc(max(12px, env(safe-area-inset-left)) + 52px); }
+  .page .mobileNotificationBell.mobileWhatsNewButton .whatsNewDot { left: auto; right: -2px; }
+}
+@media (max-width: 420px) {
+  /* On narrow phones the two floating buttons would cover the attendance status
+     pill; centre it in the space to their right instead. */
+  .page.attendanceClockShell:has(.mobileWhatsNewButton) .attendanceClockEyebrow {
+    margin-left: calc(max(12px, env(safe-area-inset-left)) + 82px);
+    max-width: calc(100% - max(12px, env(safe-area-inset-left)) - 82px);
+    box-sizing: border-box;
+    white-space: normal;
+  }
+}
+@media (max-width: 600px) {
+  .whatsNewDialog { padding: 18px; max-height: calc(100dvh - 20px); }
+  .whatsNewItem { flex-direction: column; align-items: stretch; }
+  .whatsNewShowMe { justify-content: center; }
+  .whatsNewDialogActions button { flex: 1 1 130px; }
+}

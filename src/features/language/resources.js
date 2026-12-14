@@ -4,6 +4,7 @@ import { heAttendanceRecovery, enAttendanceRecovery, elAttendanceRecovery } from
 import { heAttendanceCorrection, enAttendanceCorrection, elAttendanceCorrection } from '../attendance/correctionTranslations.js';
 import { heWorkDiary, enWorkDiary, elWorkDiary } from '../work-diary/translations.js';
 import { heHydration, enHydration, elHydration } from '../hydration/translations.js';
+import { heWhatsNew, enWhatsNew, elWhatsNew } from '../whats-new/translations.js';
 import { heQuotes, enQuotes, elQuotes } from '../quotes/translations.js';
 import { heWorkNotes, enWorkNotes, elWorkNotes } from '../projects/workNotesTranslations.js';
 import { heNetworkFolders, enNetworkFolders, elNetworkFolders } from '../projects/networkFolderTranslations.js';
@@ -39,6 +40,7 @@ export const heTranslations = {
   ...heAttendanceRecovery,
   ...heWorkDiary,
   ...heHydration,
+  ...heWhatsNew,
   ...heQuotes,
   ...heViewer,
   ...heRecovery,
@@ -70,6 +72,7 @@ export const enTranslations = {
   ...enAttendanceRecovery,
   ...enWorkDiary,
   ...enHydration,
+  ...enWhatsNew,
   ...enQuotes,
   ...enViewer,
   ...enRecovery,
@@ -1860,4 +1863,4 @@ const greekTranslations = {
     'Η εργασία "{{title}}" παραμένει ανοιχτή εδώ και {{days}} ημέρες.',
 };
 
-export const elTranslations = { ...elViewer, ...enTranslations, ...elFinance, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };
+export const elTranslations = { ...elViewer, ...enTranslations, ...elFinance, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elWhatsNew, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };

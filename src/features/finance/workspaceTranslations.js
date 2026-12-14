@@ -12,6 +12,7 @@ const rows = [
     'Αναμενόμενες εισπράξεις περιόδου',
   ],
   ['overdue', 'יתרה באיחור', 'Overdue balance', 'Ληξιπρόθεσμο υπόλοιπο'],
+  ['totalCollected', 'סה״כ כסף שנגבה', 'Total collected', 'Σύνολο εισπράξεων'],
   ['unknownDue', 'חסרים מועדי פירעון', 'Missing due dates', 'Λείπουν ημερομηνίες λήξης'],
   [
     'unknownDueHelp',

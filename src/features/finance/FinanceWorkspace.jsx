@@ -14,7 +14,7 @@ import { t, useLanguage } from '../language/LanguageContext.jsx';
 import { languageOptions } from '../language/languages.js';
 import { localeForLanguage } from '../language/locale.js';
 import { heFinance } from './translations.js';
-import { balance, aging, localClock } from './model.js';
+import { balance, aging, localClock, paidAmount } from './model.js';
 import { financeAction } from './api.js';
 import { exportFinanceWorkbook } from './exportWorkbook.js';
 import FinanceDialog from './FinanceDialog.jsx';
@@ -135,11 +135,11 @@ export function FinanceCollectionsWorkspace({
           .includes(query.toLocaleLowerCase(locale)),
       ),
   );
+  const periodRecords = records.filter((row) => !month || row.expectedOn.startsWith(month));
   const summary = {
     open: records.reduce((sum, row) => sum + balance(row), 0),
-    month: records
-      .filter((row) => !month || row.expectedOn.startsWith(month))
-      .reduce((sum, row) => sum + balance(row), 0),
+    month: periodRecords.reduce((sum, row) => sum + balance(row), 0),
+    collected: periodRecords.reduce((sum, row) => sum + paidAmount(row), 0),
     overdue: records
       .filter((row) => row.dueOn && row.dueOn < localClock().date)
       .reduce((sum, row) => sum + balance(row), 0),
@@ -241,6 +241,10 @@ export function FinanceCollectionsWorkspace({
                   <strong>{value}</strong>
                 </section>
               ))}
+              <section className="card financeCollected">
+                <span>{subtitle('totalCollected')}</span>
+                <strong>{format.money(summary.collected)}</strong>
+              </section>
             </div>
             {['forecast', 'accounts'].includes(view) && (
               <>

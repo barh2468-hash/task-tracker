@@ -107,6 +107,11 @@
   display: grid;
   gap: 0.65rem;
 }
+.financeCollected {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
 .financeSummary strong {
   font-size: clamp(1.2rem, 2.3vw, 1.8rem);
   font-variant-numeric: tabular-nums;

@@ -20,12 +20,28 @@ export default function ProjectPermitsPanel({ projectId }) {
 
   useEffect(() => {
     let active = true;
-    loadProjectPermits(projectId).then((catalog) => {
-      if (active) setResult({ catalog, refresh });
-    }).catch(() => {
-      if (active) setResult({ error: true, refresh });
-    });
-    return () => { active = false; };
+    let loadingCatalog = false;
+    async function loadCatalog(background = false) {
+      if (loadingCatalog || (background && document.visibilityState !== 'visible')) return;
+      loadingCatalog = true;
+      try {
+        const catalog = await loadProjectPermits(projectId);
+        if (active) setResult({ catalog, refresh });
+      } catch {
+        if (active && !background) setResult({ error: true, refresh });
+      } finally {
+        loadingCatalog = false;
+      }
+    }
+    const refreshVisible = () => { void loadCatalog(true); };
+    void loadCatalog();
+    const timer = window.setInterval(refreshVisible, 60_000);
+    document.addEventListener('visibilitychange', refreshVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshVisible);
+    };
   }, [projectId, refresh]);
 
   return (

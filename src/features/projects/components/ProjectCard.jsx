@@ -89,7 +89,9 @@ const NAME_TRANSLATION_LABELS = {
 // globals.css) out of the projects page's initial bundle.
 const ProjectChatPanel = lazy(() => import('../../chat/components/ProjectChatPanel.jsx'));
 
-const DETAIL_TABS = ['overview', 'tasks', 'documents', 'work-diaries', 'drawing-batches', 'updates', 'discussion'];
+const ProjectPermitsPanel = lazy(() => import('./ProjectPermitsPanel.jsx'));
+
+const DETAIL_TABS = ['overview', 'tasks', 'documents', 'work-diaries', 'drawing-batches', 'updates', 'discussion', 'permits'];
 
 export default function ProjectCard({ project, onBack, initialTab }) {
   useTranslation();
@@ -147,8 +149,10 @@ export default function ProjectCard({ project, onBack, initialTab }) {
   const [savingEdit, setSavingEdit] = useState(false);
   const { projectChatAvailable: chatAvailable, projectRoomsByProjectId } = useChat();
   const projectChatAvailable = chatAvailable && !isViewer;
+  const permitsAvailable = !isViewer && !project.is_archived;
   const requestedTabRef = useRef(DETAIL_TABS.includes(initialTab) ? initialTab : 'overview');
-  const [activeDetailTab, setActiveDetailTab] = useState(requestedTabRef.current);
+  const [selectedDetailTab, setActiveDetailTab] = useState(requestedTabRef.current);
+  const activeDetailTab = selectedDetailTab === 'permits' && !permitsAvailable ? 'overview' : selectedDetailTab;
   const discussionUnread = Number(projectRoomsByProjectId.get(project.id)?.unread_count || 0);
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
   const [editMenuOpen, setEditMenuOpen] = useState(false);
@@ -771,6 +775,7 @@ export default function ProjectCard({ project, onBack, initialTab }) {
               ['work-diaries', t('יומני עבודה'), null],
               ['updates', t('פעילות הפרויקט'), null],
               ...(projectChatAvailable ? [['discussion', t('דיון'), discussionUnread]] : []),
+              ...(permitsAvailable ? [['permits', t('permits.title'), null]] : []),
             ].map(([tab, label, count]) => (
               <button
                 type="button"
@@ -1185,6 +1190,11 @@ export default function ProjectCard({ project, onBack, initialTab }) {
                 }
               >
                 <ProjectChatPanel project={project} />
+              </Suspense>
+            )}
+            {activeDetailTab === 'permits' && (
+              <Suspense fallback={<p role="status">{t('permits.loading')}</p>}>
+                <ProjectPermitsPanel key={project.id} projectId={project.id} />
               </Suspense>
             )}
           </div>

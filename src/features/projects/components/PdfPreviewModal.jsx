@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Eye, LoaderCircle, X } from 'lucide-react';
 import { t } from '../../language/LanguageContext.jsx';
 import { useTranslation } from 'react-i18next';
 
-export default function PdfPreviewModal({ url, fileName, isImage = false, onClose }) {
+const InlinePdf = lazy(() => import('../../../components/InlinePdf.jsx'));
+
+export default function PdfPreviewModal({ url, downloadUrl = url, fileName, isImage = false, renderInline = false, onClose }) {
   useTranslation();
   const [loaded, setLoaded] = useState(false);
   const [failedUrl, setFailedUrl] = useState(null);
+  const closeButton = useRef(null);
 
   useEffect(() => {
     if (!url) return undefined;
@@ -24,6 +27,13 @@ export default function PdfPreviewModal({ url, fileName, isImage = false, onClos
     };
   }, [onClose, url]);
 
+  useEffect(() => {
+    if (!renderInline || !url) return;
+    const previousFocus = document.activeElement;
+    closeButton.current?.focus();
+    return () => previousFocus?.focus();
+  }, [renderInline, url]);
+
   if (!url) return null;
 
   return createPortal(
@@ -32,7 +42,7 @@ export default function PdfPreviewModal({ url, fileName, isImage = false, onClos
         className="pdfPreviewDialog projectDialogControls"
         role="dialog"
         aria-modal="true"
-        aria-label={`${t('תצוגה מקדימה של הקובץ')}: ${fileName}`}
+        aria-label={t('תצוגה מקדימה של {{name}}', { name: fileName })}
       >
         <header className="pdfPreviewHeader">
           <div>
@@ -43,12 +53,13 @@ export default function PdfPreviewModal({ url, fileName, isImage = false, onClos
             </h3>
           </div>
           <div className="pdfPreviewActions">
-            <a href={url} download={fileName} title={t('הורדת הקובץ')}>
+            <a href={downloadUrl} download={fileName} title={t('הורדת הקובץ')}>
               <Download size={17} />
               <span>{t('הורדה')}</span>
             </a>
             <button
               type="button"
+              ref={closeButton}
               className="iconOnly"
               onClick={onClose}
               aria-label={t('סגירת תצוגה מקדימה')}
@@ -58,13 +69,19 @@ export default function PdfPreviewModal({ url, fileName, isImage = false, onClos
           </div>
         </header>
         <div className="pdfPreviewFrame">
-          {!loaded && failedUrl !== url && (
+          {!renderInline && !loaded && failedUrl !== url && (
             <div className="pdfPreviewLoading" role="status">
               <LoaderCircle size={28} />
               <span>{t('טוען את הקובץ...')}</span>
             </div>
           )}
-          {isImage && failedUrl === url ? (
+          {renderInline ? (
+            <div className="pdfPreviewInline">
+              <Suspense fallback={<p role="status">{t('טוען את הקובץ...')}</p>}>
+                <InlinePdf fileId={url} />
+              </Suspense>
+            </div>
+          ) : isImage && failedUrl === url ? (
             <p className="filePreviewUnavailable" role="status">
               {t('הדפדפן לא הצליח להציג את התמונה. אפשר להוריד את הקובץ ולפתוח אותו במכשיר.')}
             </p>
@@ -82,7 +99,7 @@ export default function PdfPreviewModal({ url, fileName, isImage = false, onClos
           ) : (
             <iframe
               src={url}
-              title={`${t('תצוגה מקדימה של הקובץ')}: ${fileName}`}
+              title={t('תצוגה מקדימה של {{name}}', { name: fileName })}
               onLoad={() => setLoaded(true)}
             />
           )}

@@ -1,0 +1,160 @@
+.permitsPilot {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 16px clamp(12px, 4vw, 36px) 32px;
+}
+
+.permitsPilotBar,
+.permitsHeading,
+.permitsImport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.permitsPilotBar {
+  margin-block-end: 12px;
+}
+
+.permitsPilotBar select {
+  width: auto;
+}
+
+.permitsPanel {
+  padding: clamp(12px, 2.5vw, 22px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.permitsHeading {
+  align-items: flex-start;
+  margin-block-end: 14px;
+}
+
+.permitsHeading h3 {
+  margin: 0 0 4px;
+}
+
+.permitsHeading p,
+.permitsImport p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.permitsImport {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+  margin-block-end: 14px;
+  justify-content: flex-start;
+}
+
+.permitFolders,
+.permitFiles {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.permitFolders {
+  display: grid;
+  gap: 6px;
+}
+
+.permitFolders > li {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.permitFolders summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.permitFolders summary::-webkit-details-marker {
+  display: none;
+}
+
+.permitFolders summary > svg:first-child {
+  color: #92600f;
+}
+
+.permitFolders bdi {
+  justify-self: start;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.permitFolders small,
+.permitEmpty {
+  color: var(--muted);
+}
+
+.permitFolders details[open] .permitChevron {
+  transform: rotate(180deg);
+}
+
+.permitFiles,
+.permitFolders .permitEmpty {
+  border-block-start: 1px solid var(--line);
+}
+
+.permitFolders .permitEmpty {
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.permitFile {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.permitFile + .permitFile {
+  border-block-start: 1px solid var(--line);
+}
+
+.permitFile > div:not(.permitFileActions) {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.permitFileActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.permitFileActions > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 9px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 560px) {
+  .permitFile {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .permitFileActions {
+    grid-column: 2;
+  }
+}

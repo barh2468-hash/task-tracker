@@ -12,6 +12,7 @@ export type SendEmailOptions = {
   subject: string;
   html: string;
   text?: string;
+  messageId?: string;
   attachments?: EmailAttachment[];
 };
 
@@ -88,6 +89,7 @@ async function sendViaSmtp(options: SendEmailOptions) {
     subject: options.subject,
     html: options.html,
     text: options.text,
+    messageId: options.messageId,
     attachments: options.attachments,
   });
 

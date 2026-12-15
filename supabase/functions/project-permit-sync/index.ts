@@ -1,0 +1,174 @@
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { sendEmail } from '../_shared/smtp.ts';
+
+const bucketName = 'project-permits';
+const maxFileBytes = 50 * 1024 * 1024;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const shaPattern = /^[0-9a-f]{64}$/;
+const reply = (body: unknown, status = 200) => Response.json(body, {
+  status, headers: { 'Cache-Control': 'no-store' },
+});
+
+function secureEquals(left: string, right: string) {
+  if (!left || left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index++) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  return difference === 0;
+}
+
+function client() {
+  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+async function hash(value: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function part(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 255 &&
+    value !== '.' && value !== '..' && !/[\\/:\u0000-\u001f]/.test(value);
+}
+
+async function permit(projectId: string, payload: Record<string, unknown>) {
+  const { relative, size, sha } = payload;
+  if (typeof relative !== 'string' || relative.length > 2000 || typeof size !== 'number' ||
+      !Number.isInteger(size) || size < 1 || size > maxFileBytes || typeof sha !== 'string' || !shaPattern.test(sha)) {
+    return null;
+  }
+  const parts = relative.split('/');
+  const name = parts.at(-1)!;
+  if (parts.length < 2 || !parts.every(part) || !/\.pdf$/i.test(name)) return null;
+  return {
+    company: parts[0], source_path: relative, file_name: name, file_size: size,
+    file_path: `${projectId}/${await hash(relative)}-${sha}.pdf`,
+  };
+}
+
+function escapeHtml(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+const copy = {
+  he: { subject: 'מסמך היתר חדש', body: 'נוסף מסמך היתר בתיקיית החברה', project: 'פרויקט', open: 'פתיחת לשונית ההיתרים' },
+  en: { subject: 'New permit document', body: 'A permit document was added to the company folder', project: 'Project', open: 'Open the permits tab' },
+  el: { subject: 'Νέο έγγραφο άδειας', body: 'Προστέθηκε έγγραφο άδειας στον φάκελο της εταιρείας', project: 'Έργο', open: 'Άνοιγμα της καρτέλας αδειών' },
+};
+
+async function deliverMail(admin: ReturnType<typeof client>) {
+  const appUrl = Deno.env.get('APP_URL');
+  if (!appUrl || new URL(appUrl).protocol !== 'https:') throw new Error('APP_URL is unavailable');
+  const { data: jobs, error } = await admin.rpc('claim_project_permit_emails');
+  if (error) throw error;
+  for (let index = 0; index < jobs.length; index += 3) {
+    await Promise.all(jobs.slice(index, index + 3).map(async (job: {
+      id: string; email: string; project_name: string; company: string; file_name: string; project_id: string;
+      language?: keyof typeof copy;
+    }) => {
+      const language = job.language && Object.hasOwn(copy, job.language) ? job.language : 'he';
+      const labels = copy[language];
+      const url = new URL('/app/projects', appUrl);
+      url.searchParams.set('project', job.project_id);
+      url.searchParams.set('tab', 'permits');
+      const subject = `${labels.subject} · ${job.company} · ${job.project_name}`.replace(/[\r\n]/g, ' ');
+      const text = `${labels.body} — ${job.company}\n${labels.project} — ${job.project_name}\n${job.file_name}\n${url.href}`;
+      try {
+        const result = await sendEmail({
+          to: [job.email], subject, text, messageId: `<permit-${job.id}@maya-tm.com>`,
+          html: `<div lang="${language}" dir="${language === 'he' ? 'rtl' : 'ltr'}"><h2>${escapeHtml(subject)}</h2><p>${escapeHtml(labels.body)} — ${escapeHtml(job.company)}</p><p>${escapeHtml(job.file_name)}</p><a href="${escapeHtml(url.href)}">${escapeHtml(labels.open)}</a></div>`,
+        });
+        if (!result.accepted.length) throw new Error('Email was rejected');
+      } catch (cause) {
+        // Retry a temporary explicit rejection or an error before message data.
+        // An uncertain SMTP acceptance remains claimed to avoid sending twice.
+        const smtp = cause as { responseCode?: number; command?: string };
+        const code = Number(smtp.responseCode);
+        if ((code >= 400 && code < 500) || (!code && /^(CONN|EHLO|HELO|STARTTLS)$/.test(smtp.command || ''))) {
+          const { error: retryError } = await admin.from('project_permit_email_queue').update({
+            claimed_at: null, available_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+          }).eq('id', job.id);
+          if (retryError) console.error('Permit email retry could not be scheduled', job.id);
+        } else {
+          console.error('Permit email delivery requires review', job.id);
+        }
+        return;
+      }
+      const { error: sentError } = await admin.from('project_permit_email_queue')
+        .update({ sent_at: new Date().toISOString() }).eq('id', job.id);
+      if (sentError) console.error('Permit email delivery could not be recorded', job.id);
+    }));
+  }
+  return jobs.length;
+}
+
+Deno.serve(async (request) => {
+  if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
+  const token = request.headers.get('x-permit-sync-token') || '';
+  const mailCron = secureEquals(Deno.env.get('CRON_SECRET') || '', request.headers.get('x-cron-secret') || '');
+  if (!mailCron && !shaPattern.test(token)) return reply({ error: 'unauthorized' }, 401);
+  const admin = client();
+  try {
+    if (mailCron) return reply({ processed: await deliverMail(admin) });
+    const auth = await admin.from('project_permit_sync_tokens').select('digest')
+      .eq('digest', await hash(token)).maybeSingle();
+    if (auth.error) throw auth.error;
+    if (!auth.data) return reply({ error: 'unauthorized' }, 401);
+    const raw = await request.text();
+    if (raw.length > 100_000) return reply({ error: 'payload_too_large' }, 413);
+    let payload;
+    try { payload = JSON.parse(raw); } catch { return reply({ error: 'invalid_json' }, 400); }
+    if (!payload || typeof payload !== 'object') return reply({ error: 'invalid_request' }, 400);
+    const { operation, projectId } = payload;
+
+    if (operation === 'projects') {
+      const { data, error } = await admin.rpc('active_project_permit_orders');
+      if (error) throw error;
+      return reply({ projects: data });
+    }
+    if (operation === 'mail') {
+      return reply({ processed: await deliverMail(admin) });
+    }
+    if (typeof projectId !== 'string' || !uuidPattern.test(projectId)) return reply({ error: 'invalid_project' }, 400);
+    const project = await admin.from('projects').select('id,is_archived').eq('id', projectId).maybeSingle();
+    if (project.error) throw project.error;
+    if (!project.data || project.data.is_archived) return reply({ error: 'inactive_project' }, 409);
+
+    if (operation === 'prepare') {
+      const file = await permit(projectId, payload);
+      if (!file) return reply({ error: 'invalid_permit' }, 400);
+      const storage = admin.storage.from(bucketName);
+      const existing = await storage.info(file.file_path);
+      if (existing.data) {
+        if (existing.data.size !== file.file_size) return reply({ error: 'unexpected_object_size' }, 409);
+        return reply({ available: true });
+      }
+      const signed = await storage.createSignedUploadUrl(file.file_path, { upsert: false });
+      if (signed.error) throw signed.error;
+      return reply({ uploadUrl: signed.data.signedUrl });
+    }
+    if (operation === 'publish') {
+      const { companies, files, complete } = payload;
+      if (!Array.isArray(companies) || companies.length > 250 || !companies.every(part) ||
+          !Array.isArray(files) || files.length > 20 || typeof complete !== 'boolean') {
+        return reply({ error: 'invalid_batch' }, 400);
+      }
+      const validated = await Promise.all(files.map(file => file && typeof file === 'object' ? permit(projectId, file) : null));
+      if (validated.some(file => !file)) return reply({ error: 'invalid_permit' }, 400);
+      const { data, error } = await admin.rpc('publish_project_permit_batch', {
+        p_project_id: projectId, p_companies: companies, p_files: validated, p_complete: complete,
+      });
+      if (error) throw error;
+      if (data === -1) return reply({ error: 'inactive_project' }, 409);
+      return reply({ published: data });
+    }
+    return reply({ error: 'unknown_operation' }, 400);
+  } catch (error) {
+    const code = (error as { code?: string; status?: number }).code ||
+      (error as { status?: number }).status || 'unknown';
+    console.error('Permit synchronization failed', code);
+    return reply({ error: 'sync_failed' }, 500);
+  }
+});

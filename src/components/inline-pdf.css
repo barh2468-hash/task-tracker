@@ -1,0 +1,11 @@
+.inlinePdfViewer { display: grid; gap: 24px; margin-top: 20px; }
+.inlinePdfPage { min-height: 180px; min-width: 0; position: relative; }
+.inlinePdfPage small { display: block; color: #617185; padding: 8px 0; }
+.inlinePdfCanvas { position: relative; width: 100%; background: #fff; }
+.inlinePdfCanvas > p { position: absolute; inset: 20px; }
+.inlinePdfCanvas canvas { position: absolute; inset: 0; }
+.inlinePdfPage canvas { display: block; width: 100%; height: auto; box-shadow: 0 3px 12px #16364d14; }
+.inlinePdfPage canvas[hidden] { display: none; }
+.inlinePdfAccessibleText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pdfPreviewInline { position: absolute; inset: 0; overflow: auto; padding: 12px; }
+.pdfPreviewInline .inlinePdfViewer { margin: 0 auto; max-width: 950px; }

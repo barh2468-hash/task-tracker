@@ -7,6 +7,7 @@ import { heHydration, enHydration, elHydration } from '../hydration/translations
 import { heWhatsNew, enWhatsNew, elWhatsNew } from '../whats-new/translations.js';
 import { heQuotes, enQuotes, elQuotes } from '../quotes/translations.js';
 import { heWorkNotes, enWorkNotes, elWorkNotes } from '../projects/workNotesTranslations.js';
+import { hePermits, enPermits, elPermits, ptPermits } from '../projects/permitTranslations.js';
 import { heNetworkFolders, enNetworkFolders, elNetworkFolders } from '../projects/networkFolderTranslations.js';
 import { heHelpers, enHelpers, elHelpers } from '../helpers/translations.js';
 import { enManholeLayouts, elManholeLayouts } from '../manhole-layout/translations.js';
@@ -25,11 +26,14 @@ import { languageNames } from './languages.js';
 import { heRecovery, enRecovery, elRecovery } from '../auth/recoveryTranslations.js';
 import { heAdditional, enAdditional, elAdditional } from './additionalTranslations.js';
 import { heViewer, enViewer, elViewer } from '../auth/viewerTranslations.js';
-export { ptTranslations } from './pt.js';
+import { ptTranslations as basePtTranslations } from './pt.js';
+
+export const ptTranslations = { ...basePtTranslations, ...ptPermits };
 
 export const heTranslations = {
   ...heFinance,
   ...heNetworkFolders,
+  ...hePermits,
   'chat.markAllRead': 'סמן הכול כנקרא',
   'chat.markAllReadBusy': 'מסמן הכול כנקרא…',
   'chat.markAllReadSuccess': 'כל ההודעות בצ׳אט סומנו כנקראו.',
@@ -62,6 +66,7 @@ export const heTranslations = {
 export const enTranslations = {
   ...enFinance,
   ...enNetworkFolders,
+  ...enPermits,
   'chat.markAllRead': 'Mark all as read',
   'chat.markAllReadBusy': 'Marking all as read…',
   'chat.markAllReadSuccess': 'All chat messages marked as read.',
@@ -1863,4 +1868,4 @@ const greekTranslations = {
     'Η εργασία "{{title}}" παραμένει ανοιχτή εδώ και {{days}} ημέρες.',
 };
 
-export const elTranslations = { ...elViewer, ...enTranslations, ...elFinance, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elWhatsNew, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection };
+export const elTranslations = { ...elViewer, ...enTranslations, ...elFinance, ...elNetworkFolders, ...elPettyCash, ...elHydration, ...elWhatsNew, ...elAdditional, ...elPersonalWorkflow, ...greekTranslations, ...elDrafts, ...elProjectWorkspace, ...elWorkPlanning, ...elGpr, ...elNotifications, ...elDemo, ...elClientLogin, ...elArticles, ...elTaskReports, ...elWorkNotes, ...elHelpers, ...elRecovery , ...elViewer , ...elQuotes, ...elWorkDiary, ...elAttendanceRecovery, ...elAttendanceCorrection, ...elPermits };

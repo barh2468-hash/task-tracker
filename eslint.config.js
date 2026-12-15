@@ -21,6 +21,10 @@ export default [
   },
   js.configs.recommended,
   {
+    files: ['integrations/project-permits/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2022,

@@ -122,26 +122,30 @@ export async function syncProjectFolders(config, state, api) {
           const newCompanies = catalog.companies.filter(company => !existingCompanies.has(company));
           const filesToPublish = [];
           try {
-            for (const file of measured) {
-              if (record.files[file.relative] === file.sha) continue;
-              try {
-                const cloud = await api.request('prepare', { projectId, relative: file.relative, sha: file.sha, size: file.size });
-                if (!cloud.available) {
-                  const bytes = await readFile(file.entryPath);
-                  if (bytes.length !== file.size || hash(bytes) !== file.sha) {
-                    stats.pending++;
-                    projectComplete = false;
-                    continue;
-                  }
-                  await api.upload(cloud.uploadUrl, bytes);
+            const changed = measured.filter(file => record.files[file.relative] !== file.sha);
+            for (let offset = 0; offset < changed.length; offset += 6) {
+              const outcomes = await Promise.allSettled(changed.slice(offset, offset + 6).map(async (file) => {
+                const data = { relative: file.relative, sha: file.sha, size: file.size };
+                const cloud = await api.request('prepare', { projectId, ...data });
+                if (cloud.available) return data;
+                const bytes = await readFile(file.entryPath);
+                if (bytes.length !== file.size || hash(bytes) !== file.sha) return null;
+                await api.upload(cloud.uploadUrl, bytes);
+                return data;
+              }));
+              for (const outcome of outcomes) {
+                if (outcome.status === 'rejected') {
+                  if (outcome.reason.status === 409 && outcome.reason.code === 'inactive_project') throw outcome.reason;
+                  stats.failures++;
+                  projectComplete = false;
+                } else if (!outcome.value) {
+                  stats.pending++;
+                  projectComplete = false;
+                } else {
+                  filesToPublish.push(outcome.value);
                 }
-                filesToPublish.push({ relative: file.relative, sha: file.sha, size: file.size });
-              } catch (error) {
-                if (error.status === 409 && error.code === 'inactive_project') throw error;
-                stats.failures++;
-                projectComplete = false;
               }
-              if (filesToPublish.length === 20) await publish(false);
+              if (filesToPublish.length >= 20) await publish(false);
             }
             const finishBaseline = projectComplete && !record.complete;
             if (filesToPublish.length || newCompanies.length || finishBaseline) await publish(finishBaseline);
@@ -171,7 +175,7 @@ export async function syncProjectFolders(config, state, api) {
       }
     }
   }
-  await Promise.all(Array.from({ length: 6 }, syncOrder));
+  await Promise.all(Array.from({ length: 4 }, syncOrder));
   return { state: { orders: nextOrders, projects: nextProjects }, stats };
 }
 

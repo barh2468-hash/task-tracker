@@ -104,6 +104,58 @@ async function deliverMail(admin: ReturnType<typeof client>) {
   return jobs.length;
 }
 
+async function reuseSharedOrder(admin: ReturnType<typeof client>, projectId: string, payload: Record<string, unknown>) {
+  const { sourceProjectId, offset } = payload;
+  const batchSize = 20;
+  if (typeof sourceProjectId !== 'string' || !uuidPattern.test(sourceProjectId) || sourceProjectId === projectId ||
+      typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0) {
+    return reply({ error: 'invalid_shared_order' }, 400);
+  }
+  const [orders, baseline] = await Promise.all([
+    admin.rpc('active_project_permit_orders'),
+    admin.from('project_permit_sync_baselines').select('project_id').eq('project_id', sourceProjectId).maybeSingle(),
+  ]);
+  if (orders.error || baseline.error) throw orders.error || baseline.error;
+  const order = orders.data.find((project: { project_id: string }) => project.project_id === projectId)?.order_number;
+  if (!order || !baseline.data || !orders.data.some((project: { project_id: string; order_number: string }) =>
+    project.project_id === sourceProjectId && project.order_number === order)) {
+    return reply({ error: 'unavailable_shared_order' }, 409);
+  }
+  const source = await admin.from('project_permit_files').select('company,source_path,file_name,file_size,file_path')
+    .eq('project_id', sourceProjectId).order('id').range(offset, offset + batchSize - 1);
+  if (source.error) throw source.error;
+  const storage = admin.storage.from(bucketName);
+  const files = [];
+  for (let index = 0; index < source.data.length; index += 5) {
+    files.push(...await Promise.all(source.data.slice(index, index + 5).map(async (file) => {
+      const target = projectId + file.file_path.slice(sourceProjectId.length);
+      const size = Number(file.file_size);
+      const existing = await storage.info(target);
+      if (existing.data?.size !== size) {
+        const copied = await storage.copy(file.file_path, target);
+        if (copied.error) {
+          const retry = await storage.info(target);
+          if (retry.data?.size !== size) throw copied.error;
+        }
+      }
+      return { ...file, file_path: target };
+    })));
+  }
+  const done = files.length < batchSize;
+  const companies = new Set(files.map(file => file.company));
+  if (done) {
+    const catalog = await admin.from('project_permit_companies').select('name').eq('project_id', sourceProjectId);
+    if (catalog.error) throw catalog.error;
+    for (const { name } of catalog.data) companies.add(name);
+  }
+  const published = await admin.rpc('publish_project_permit_batch', {
+    p_project_id: projectId, p_companies: [...companies], p_files: files, p_complete: done,
+  });
+  if (published.error) throw published.error;
+  if (published.data === -1) return reply({ error: 'inactive_project' }, 409);
+  return reply({ copied: files.length, nextOffset: offset + files.length, done });
+}
+
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
   const token = request.headers.get('x-permit-sync-token') || '';
@@ -136,6 +188,7 @@ Deno.serve(async (request) => {
     if (project.error) throw project.error;
     if (!project.data || project.data.is_archived) return reply({ error: 'inactive_project' }, 409);
 
+    if (operation === 'reuseSharedOrder') return await reuseSharedOrder(admin, projectId, payload);
     if (operation === 'prepare') {
       const file = await permit(projectId, payload);
       if (!file) return reply({ error: 'invalid_permit' }, 400);

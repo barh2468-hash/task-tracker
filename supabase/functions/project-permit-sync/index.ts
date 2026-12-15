@@ -59,8 +59,7 @@ const copy = {
 };
 
 async function deliverMail(admin: ReturnType<typeof client>) {
-  const appUrl = Deno.env.get('APP_URL');
-  if (!appUrl || new URL(appUrl).protocol !== 'https:') throw new Error('APP_URL is unavailable');
+  const appUrl = 'https://maya-tasks.online';
   const { data: jobs, error } = await admin.rpc('claim_project_permit_emails');
   if (error) throw error;
   for (let index = 0; index < jobs.length; index += 3) {
@@ -101,6 +100,7 @@ async function deliverMail(admin: ReturnType<typeof client>) {
       if (sentError) console.error('Permit email delivery could not be recorded', job.id);
     }));
   }
+  console.log(JSON.stringify({ event: 'permit_mail', processed: jobs.length }));
   return jobs.length;
 }
 
@@ -146,7 +146,15 @@ Deno.serve(async (request) => {
         return reply({ available: true });
       }
       const signed = await storage.createSignedUploadUrl(file.file_path, { upsert: false });
-      if (signed.error) throw signed.error;
+      if (signed.error) {
+        const conflict = signed.error as { status?: number; statusCode?: string };
+        if (conflict.status === 409 || ['409', 'KeyAlreadyExists', 'ResourceAlreadyExists'].includes(conflict.statusCode || '')) {
+          const retry = await storage.info(file.file_path);
+          if (retry.data?.size === file.file_size) return reply({ available: true });
+          return reply({ error: 'object_pending' }, 409);
+        }
+        throw signed.error;
+      }
       return reply({ uploadUrl: signed.data.signedUrl });
     }
     if (operation === 'publish') {

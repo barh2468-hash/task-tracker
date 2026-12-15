@@ -91,10 +91,10 @@ self.addEventListener('push', (event) => {
     body: payload.body || 'יש עדכון חדש במערכת',
     icon: '/icon.png',
     badge: '/icon.png',
-    lang: 'he',
-    dir: 'rtl',
+    lang: ['he', 'en', 'el', 'pt'].includes(payload.lang) ? payload.lang : 'he',
+    dir: ['en', 'el', 'pt'].includes(payload.lang) ? 'ltr' : 'rtl',
     tag: payload.tag || `maya-${Date.now()}`,
-    renotify: Boolean(payload.tag),
+    renotify: Boolean(payload.tag) && payload.renotify !== false,
     data: {
       url: safeAppPath(payload.url),
     },

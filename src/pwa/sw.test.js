@@ -143,6 +143,23 @@ test('a background chat push displays its sender, message, conversation link and
   assert.deepEqual(badges, [99]);
 });
 
+test('permit push uses the recipient language and opens the permits tab', async () => {
+  for (const [lang, direction] of [['he', 'rtl'], ['en', 'ltr'], ['el', 'ltr']]) {
+    const app = worker();
+    const url = '/app/projects?project=123&tab=permits';
+    const payload = { title: 'Test permit', lang, tag: 'permit-123', renotify: false, url };
+    await app.dispatch('push', null, { data: { json: () => payload } });
+    const { options } = app.calls.notifications[0];
+    assert.equal(options.tag, payload.tag);
+    assert.equal(options.lang, lang);
+    assert.equal(options.dir, direction);
+    assert.equal(options.renotify, false);
+    assert.equal(options.silent, undefined);
+    await app.dispatch('notificationclick', null, { notification: { data: options.data, close() {} } });
+    assert.deepEqual(app.calls.opened, [`${origin}${url}`]);
+  }
+});
+
 test('unsupported badges do not prevent notifications, and zero clears the badge', async () => {
   let cleared = 0;
   const app = worker({ navigator: { clearAppBadge: async () => { cleared++; } } });

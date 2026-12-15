@@ -1,5 +1,6 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { sendEmail } from '../_shared/smtp.ts';
+import webpush from 'npm:web-push@3.6.7';
 
 const bucketName = 'project-permits';
 const maxFileBytes = 50 * 1024 * 1024;
@@ -57,6 +58,82 @@ const copy = {
   en: { subject: 'New permit document', body: 'A permit document was added to the company folder', project: 'Project', open: 'Open the permits tab' },
   el: { subject: 'Νέο έγγραφο άδειας', body: 'Προστέθηκε έγγραφο άδειας στον φάκελο της εταιρείας', project: 'Έργο', open: 'Άνοιγμα της καρτέλας αδειών' },
 };
+
+function isSupportedPushEndpoint(endpoint: string) {
+  try {
+    const url = new URL(endpoint);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && (
+      url.hostname === 'fcm.googleapis.com' ||
+      url.hostname === 'updates.push.services.mozilla.com' ||
+      url.hostname === 'push.apple.com' || url.hostname.endsWith('.push.apple.com') ||
+      url.hostname.endsWith('.notify.windows.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function deliverPush(admin: ReturnType<typeof client>) {
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
+  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
+  if (!publicKey || !privateKey) throw new Error('Permit push credentials are unavailable');
+  webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') || 'mailto:office@maya-tm.com', publicKey, privateKey);
+  const { data: jobs, error } = await admin.rpc('claim_project_permit_push');
+  if (error) throw error;
+  let sent = 0;
+  for (let index = 0; index < jobs.length; index += 5) {
+    await Promise.all(jobs.slice(index, index + 5).map(async (job: {
+      id: string; notification_id: string; subscription_id: string; endpoint: string;
+      p256dh: string; auth: string; project_id: string; project_name: string; company: string;
+      language?: keyof typeof copy; attempts: number;
+    }) => {
+      const language = job.language && Object.hasOwn(copy, job.language) ? job.language : 'he';
+      const labels = copy[language];
+      let status = 'skipped';
+      let providerStatus: number | null = null;
+      if (isSupportedPushEndpoint(job.endpoint)) {
+        try {
+          const result = await webpush.sendNotification({
+            endpoint: job.endpoint,
+            keys: { p256dh: job.p256dh, auth: job.auth },
+          }, JSON.stringify({
+            title: `${labels.subject} · ${job.project_name}`,
+            body: `${labels.body} — ${job.company}`,
+            tag: `permit-${job.notification_id}`,
+            lang: language,
+            renotify: false,
+            url: `/app/projects?project=${encodeURIComponent(job.project_id)}&tab=permits`,
+          }), { TTL: 3600, urgency: 'high', timeout: 10_000 });
+          providerStatus = result.statusCode;
+          status = 'sent';
+          sent++;
+        } catch (cause) {
+          const code = Number((cause as { statusCode?: number } | null)?.statusCode);
+          if (Number.isInteger(code)) providerStatus = code;
+          if (code === 404 || code === 410) status = 'expired';
+          else if ([429, 500, 502, 503, 504].includes(code) && job.attempts < 4) status = 'queued';
+          else status = 'failed';
+        }
+      }
+      const { error: saveError } = await admin.from('project_permit_push_queue').update({
+        status,
+        provider_status: providerStatus,
+        finished_at: status === 'queued' ? null : new Date().toISOString(),
+        available_at: new Date(Date.now() + 2 * 60_000).toISOString(),
+      }).eq('id', job.id).eq('status', 'sending');
+      if (saveError) console.error('Permit push result could not be recorded', job.id);
+    }));
+  }
+  if (jobs.length) console.log(JSON.stringify({ event: 'permit_push', processed: jobs.length, sent }));
+  return sent;
+}
+
+async function deliverNotifications(admin: ReturnType<typeof client>) {
+  const [mail, push] = await Promise.allSettled([deliverMail(admin), deliverPush(admin)]);
+  if (mail.status === 'rejected') console.error('Permit email worker failed');
+  if (push.status === 'rejected') console.error('Permit push worker failed');
+  return reply({ mail: mail.status, push: push.status }, mail.status === 'fulfilled' && push.status === 'fulfilled' ? 200 : 503);
+}
 
 async function deliverMail(admin: ReturnType<typeof client>) {
   const appUrl = 'https://maya-tasks.online';
@@ -163,7 +240,7 @@ Deno.serve(async (request) => {
   if (!mailCron && !shaPattern.test(token)) return reply({ error: 'unauthorized' }, 401);
   const admin = client();
   try {
-    if (mailCron) return reply({ processed: await deliverMail(admin) });
+    if (mailCron) return await deliverNotifications(admin);
     const auth = await admin.from('project_permit_sync_tokens').select('digest')
       .eq('digest', await hash(token)).maybeSingle();
     if (auth.error) throw auth.error;

@@ -22,8 +22,11 @@ try {
     Move-Item -LiteralPath $logFile -Destination "$logFile.previous" -Force
   }
   "[{0:O}] Starting permit synchronization" -f [DateTimeOffset]::Now | Add-Content -LiteralPath $logFile -Encoding utf8
-  & $Node (Join-Path $PSScriptRoot 'sync.mjs') $resolvedConfig *>> $logFile
+  $ErrorActionPreference = 'Continue'
+  & $Node (Join-Path $PSScriptRoot 'sync.mjs') $resolvedConfig 2>&1 |
+    ForEach-Object { $_.ToString() | Add-Content -LiteralPath $logFile -Encoding utf8 }
   $statusCode = $LASTEXITCODE
+  $ErrorActionPreference = 'Stop'
   "[{0:O}] Permit synchronization exited with {1}" -f [DateTimeOffset]::Now, $statusCode | Add-Content -LiteralPath $logFile -Encoding utf8
 } finally {
   $lock.Dispose()
